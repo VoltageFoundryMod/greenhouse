@@ -160,7 +160,7 @@ export const SCALE_NAMES = [
 ];
 /** the saved settings, in the file's order (Q.FIELDS) */
 export const TRACK_FIELDS = ['kind', 'ch', 'len', 'div', 'tr', 'scale', 'root', 'swing', 'rch', 'rdens', 'rrange',
-    'mute', 'lvl', 'rwhat', 'rleap', 'rmode', 'pat', 'kf']; // prettier-ignore
+    'mute', 'lvl', 'rwhat', 'rleap', 'rmode', 'pat', 'kf', 'to']; // prettier-ignore
 /** the lanes, a byte a step (Q.LANES) */
 export const LANES = ['on', 'note', 'vel', 'gate', 'prob', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8',
     'q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8']; // prettier-ignore
@@ -281,7 +281,7 @@ export function newTrack(/** @type {number} */ b) {
     /** @type {Track} */
     const t = {
         kind: 'slots', ch: b, len: 16, div: '1/16', tr: 0, scale: 'chrom', root: 0, swing: 50, rch: 100,
-        rdens: 50, rrange: 12, mute: 0, lvl: 100, rwhat: 'steps', rleap: 0, rmode: 'dub', pat: 1, kf: 0,
+        rdens: 50, rrange: 12, mute: 0, lvl: 100, rwhat: 'steps', rleap: 0, rmode: 'dub', pat: 1, kf: 0, to: 'out',
         lanes: {}, pats: {}, kit: {}
     }; // prettier-ignore
     for (const k of KIT) t.kit[k] = Uint8Array.from(KIT_DEF[k]);
@@ -345,8 +345,9 @@ export function switchPattern(/** @type {Track} */ t, /** @type {number} */ n) {
  */
 
 /** an empty preset, as trellis's init (shift + K2 on the presets page) */
-/** the trellis whose preset format this file writes (1.14.0 added a track's kf) */
-export const FORMAT_VERSION = '1.14.0';
+/** the trellis whose preset format this file writes (1.14.0 added a track's kf, 1.16.0 its
+ * banks (2-9) and a track's to) */
+export const FORMAT_VERSION = '1.16.0';
 
 export function emptyPreset() {
     /** @type {Preset} */
@@ -584,7 +585,8 @@ function readTrack(/** @type {number} */ b, /** @type {any} */ x) {
     t.rleap = clamp(t.rleap, 0, 12);
     if (!RANDOM_WHAT.melodic.includes(t.rwhat)) t.rwhat = 'steps';
     if (t.rmode !== 'repl') t.rmode = 'dub';
-    t.kf = t.kf === 1 ? 1 : 0;
+    t.kf = clamp(t.kf, 0, 9);
+    if (t.to !== 'arp') t.to = 'out';
     t.ch = clamp(t.ch, 1, 16);
     t.len = clamp(t.len, 1, MAX_STEPS);
     t.tr = clamp(t.tr, -48, 48);

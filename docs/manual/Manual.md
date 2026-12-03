@@ -190,7 +190,9 @@ and pick **edit preset**.
   one, its LFO or motion. Only the settings that apply show: pick a key
   type and its own settings appear. A track shows its settings, its eight
   patterns and its steps, a page of 16 at a time; a drums track also shows
-  its kit.
+  its kit. A melodic track's **follow** (off, the keys, or another bank's
+  track) and **notes to** (out on its channel, or the arpeggiator) are
+  among its settings.
 - **Patterns:** P1 to P8 pick the one you see; ▶ marks the one playing.
   **make it the one playing** makes trellis load the preset on it.
 - **Steps:** click a step to turn it on or off, or press one and drag

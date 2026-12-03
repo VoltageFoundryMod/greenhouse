@@ -93,6 +93,14 @@ const sc2 = parsePreset(serializePreset(sc));
 check('S12 kept', sc2.scenes[12]?.mute[4] === 1, JSON.stringify(sc2.scenes[12]));
 check('a song entry of S16 kept', sc2.song.at(-1)?.[0] === 16, JSON.stringify(sc2.song));
 
+// following a bank and notes to the arp (trellis 1.16.0) survive; an older kf of 1 stays the keys
+const fa = parsePreset(fixture);
+fa.tracks[3].kf = 2;
+fa.tracks[3].to = 'arp';
+const fa2 = parsePreset(serializePreset(fa));
+check('follow bank A and notes to the arp kept', fa2.tracks[3].kf === 2 && fa2.tracks[3].to === 'arp');
+check('a bad to is out', parsePreset('return {tracks = {[1] = {kind = "melodic", to = "x"}}}').tracks[1].to === 'out');
+
 // Lua literal details
 const v = parseLuaValue('return {1, 2.5, -3, "a\\"b\\\\c\\n", x = true, ["y z"] = {}, [3] = nil} -- end');
 check('Lua literals', v[1] === 1 && v[2] === 2.5 && v[3] === null && v[4] === 'a"b\\c\n' && v.x === true);
