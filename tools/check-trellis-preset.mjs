@@ -101,6 +101,20 @@ const fa2 = parsePreset(serializePreset(fa));
 check('follow bank A and notes to the arp kept', fa2.tracks[3].kf === 2 && fa2.tracks[3].to === 'arp');
 check('a bad to is out', parsePreset('return {tracks = {[1] = {kind = "melodic", to = "x"}}}').tracks[1].to === 'out');
 
+// a slot's lo and hi, key glide and key ext CC (trellis 1.17.0) survive; an older preset gets the defaults
+const lh = parsePreset(fixture);
+Object.assign(lh.slots[0], { mod: 'lfo', lwave: 'perlin', mlo: 25, mhi: 75, kglide: 0.5, kxc: 64 });
+const lh2 = parsePreset(serializePreset(lh)).slots[0];
+check(
+    'perlin, lo, hi, glide and key ext cc kept',
+    lh2.lwave === 'perlin' && lh2.mlo === 25 && lh2.mhi === 75 && lh2.kglide === 0.5 && lh2.kxc === 64
+);
+const oldSlot = parsePreset('return {slots = {{"cc", 1, 16}}}').slots[0];
+check(
+    'before 1.17.0: lo 0, hi 100, no glide, no ext cc',
+    oldSlot.mlo === 0 && oldSlot.mhi === 100 && oldSlot.kglide === 0 && oldSlot.kxc === -1
+);
+
 // Lua literal details
 const v = parseLuaValue('return {1, 2.5, -3, "a\\"b\\\\c\\n", x = true, ["y z"] = {}, [3] = nil} -- end');
 check('Lua literals', v[1] === 1 && v[2] === 2.5 && v[3] === null && v[4] === 'a"b\\c\n' && v.x === true);

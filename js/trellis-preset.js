@@ -29,7 +29,7 @@ export const E_TYPES = ['off', 'cc', 'pb', 'pb+', 'pb-', 'press'];
 export const K_TYPES = ['off', 'cc', 'note', 'prog', 'mod', 'bpm', 'arp'];
 export const CHORDS = ['none', 'maj', 'min', '7', 'maj7', 'm7', 'sus2', 'sus4', '5', 'oct'];
 export const MODS = ['off', 'lfo', 'motion'];
-export const WAVES = ['sine', 'tri', 'saw', 'ramp', 'square', 's&h', 'drift'];
+export const WAVES = ['sine', 'tri', 'saw', 'ramp', 'square', 's&h', 'drift', 'perlin'];
 export const RATES = [0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16];
 export const LFO_DIVS = [
     '8bar',
@@ -127,7 +127,20 @@ export const SLOT_FIELDS = [
     { id: 'kbpm', label: 'tempo', group: 'k', lo: 40, hi: 300, when: (s) => s.ktype === 'bpm' && s.kmode === 'set' },
     { id: 'kby', label: 'by', group: 'k', lo: 1, hi: 10, when: (s) => s.ktype === 'bpm' && s.kmode !== 'set' },
     { id: 'chord', label: 'chord', group: 'k', list: CHORDS, when: kIs('note') },
-    { id: 'kto', label: 'to', group: 'k', list: ['out', 'arp'], when: kIs('note') }
+    { id: 'kto', label: 'to', group: 'k', list: ['out', 'arp'], when: kIs('note') },
+    // trellis 1.17.0: running, the LFO or motion within lo and hi; a cc key's glide; a key's ext CC
+    { id: 'mlo', label: 'lo', group: 'mod', lo: 0, hi: 100, when: (s) => isLfo(s) || isMotion(s), as: (v) => `${v}%` },
+    { id: 'mhi', label: 'hi', group: 'mod', lo: 0, hi: 100, when: (s) => isLfo(s) || isMotion(s), as: (v) => `${v}%` },
+    { id: 'kglide', label: 'glide', group: 'k', list: TIMES, when: kIs('cc'), as: (v) => (v === 0 ? 'off' : `${v}s`) },
+    {
+        id: 'kxc',
+        label: 'ext cc',
+        group: 'k',
+        lo: -1,
+        hi: 127,
+        when: (s) => s.ktype !== 'off',
+        as: (v) => (v < 0 ? 'off' : String(v))
+    }
 ];
 
 /** slot i (1-8) of bank b (1-8) as trellis starts it (default_slot and SLOT_MT) */
@@ -138,7 +151,8 @@ export function defaultSlot(/** @type {number} */ b, /** @type {number} */ i) {
         place: 0, kstate: 0, name: '', mod: 'off',
         lwave: 'sine', lrate: 0.5, lsync: 0, ldiv: '1bar', ldepth: 50, lpolar: 'both', lrun: 1,
         mplay: 'loop', mauto: 1, mdata: '',
-        extcc: -1, pc2: 0, pn2: 0, pc3: 0, pn3: 0, kbpm: 120, kby: 1, chord: 'none', kto: 'out'
+        extcc: -1, pc2: 0, pn2: 0, pc3: 0, pn3: 0, kbpm: 120, kby: 1, chord: 'none', kto: 'out',
+        mlo: 0, mhi: 100, kglide: 0, kxc: -1
     }); // prettier-ignore
 }
 
@@ -346,8 +360,8 @@ export function switchPattern(/** @type {Track} */ t, /** @type {number} */ n) {
 
 /** an empty preset, as trellis's init (shift + K2 on the presets page) */
 /** the trellis whose preset format this file writes (1.14.0 added a track's kf, 1.16.0 its
- * banks (2-9) and a track's to) */
-export const FORMAT_VERSION = '1.16.0';
+ * banks (2-9) and a track's to, 1.17.0 a slot's lo, hi, key glide and key ext CC) */
+export const FORMAT_VERSION = '1.17.0';
 
 export function emptyPreset() {
     /** @type {Preset} */
@@ -654,7 +668,7 @@ function ser(/** @type {any} */ v) {
     return g5(v);
 }
 
-// trellis 1.7.0's save_preset(), its header word for word
+// trellis 1.17.0's save_preset(), its header word for word
 const HEADER = [
     '-- trellis.lua preset. A slot: encoder type, channel, cc, min, max,',
     '-- speed, time; key type, mode, channel, number, off, on, steps,',
@@ -662,7 +676,8 @@ const HEADER = [
     '-- LFO wave, rate, sync, division, depth, polarity, run; motion',
     '-- play, autoplay, samples (hex, 25 a second); ext CC; program 2 and 3',
     '-- (channel, number); bpm key\'s tempo and step; a note key\'s chord and',
-    '-- where it goes (out, arp). tracks: the banks\'',
+    '-- where it goes (out, arp); the LFO\'s and motion\'s lo and hi (%);',
+    '-- a cc key\'s glide (s) and a key\'s ext CC. tracks: the banks\'',
     '-- sequencer settings; their steps\' on, note, velocity and gate (in',
     '-- eighths of a step), hex, a byte a step. assign: the performance',
     '-- page\'s eight picked slots (1-64, 0 for none). scenes: each bank\'s',
