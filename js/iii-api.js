@@ -4,6 +4,8 @@
 // doesn't cover (fs_*, midi_tx, device_reset, pt_*, gh_*) are described from
 // the firmware. `device` limits an entry to grids, arcs, parterre firmware,
 // firmware with greenhouse's tools, or achene (its controls, key LEDs and screen; from achene's firmware help).
+// docs/API.md's reference is generated from this list (make manual-api): when
+// a firmware adds or changes a Lua call, change it here and run that.
 
 /**
  * @typedef {object} ApiEntry
@@ -155,7 +157,7 @@ export const III_API = [
         kind: 'event',
         name: 'event_midi',
         sig: 'event_midi(byte1, byte2, byte3)',
-        doc: 'Define this function to handle incoming USB MIDI; midi_to_msg() turns the bytes into a table.'
+        doc: 'Define this function to handle incoming MIDI, one message per call; midi_to_msg() turns the bytes into a table. On achene, TRS MIDI in and the sync jack (as clock, F8) arrive here too; SysEx from TRS is dropped.'
     },
     {
         group: 'midi',
@@ -176,22 +178,35 @@ export const III_API = [
         kind: 'function',
         name: 'midi_note_on',
         sig: 'midi_note_on(note, vel, ch)',
-        doc: 'Sends a note on.'
+        doc: 'Sends a note on (defaults: note 66, vel 100, ch 1; channels 1-16).'
     },
     {
         group: 'midi',
         kind: 'function',
         name: 'midi_note_off',
         sig: 'midi_note_off(note, vel, ch)',
-        doc: 'Sends a note off.'
+        doc: 'Sends a note off (defaults: note 66, vel 100, ch 1).'
     },
-    { group: 'midi', kind: 'function', name: 'midi_cc', sig: 'midi_cc(cc, val, ch)', doc: 'Sends a control change.' },
+    {
+        group: 'midi',
+        kind: 'function',
+        name: 'midi_cc',
+        sig: 'midi_cc(cc, val, ch)',
+        doc: 'Sends a control change (defaults: cc 1, val 100, ch 1).'
+    },
     {
         group: 'midi',
         kind: 'function',
         name: 'midi_tx',
         sig: 'midi_tx(byte1, byte2, byte3)',
-        doc: 'Sends three raw MIDI bytes.'
+        doc: "Sends one raw MIDI message; only the message's own bytes go out (a clock, F8, is one byte)."
+    },
+    {
+        group: 'midi',
+        kind: 'function',
+        name: 'midi_tx_many',
+        sig: 'midi_tx_many(bytes)',
+        doc: 'Sends a table of raw bytes, three at a time through midi_tx(); midi_out() uses it for raw tables.'
     },
 
     // metro
@@ -418,7 +433,8 @@ export const III_API = [
     { group: 'files', kind: 'function', name: 'fs_reformat', sig: 'fs_reformat()', doc: 'Erases every file.' },
 
     // parterre firmware (0.4+; before, every one of these was og_*). gh_* are
-    // the calls greenhouse uses; achene has them too.
+    // the calls greenhouse uses; achene has them too, except gh_key and
+    // gh_mirror (grids only, so they're marked parterre).
     {
         group: 'parterre',
         kind: 'function',
@@ -433,7 +449,31 @@ export const III_API = [
         device: 'parterre',
         name: 'pt_keypads',
         sig: 'pt_keypads()',
-        doc: 'Returns a bitmask of the keypad boards that answer (Open Grid kit).'
+        doc: 'Returns a bitmask of the keypad boards that answer. Open Grid kit builds only.'
+    },
+    {
+        group: 'parterre',
+        kind: 'function',
+        device: 'parterre',
+        name: 'pt_i2c_stats',
+        sig: 'pt_i2c_stats(reset)',
+        doc: 'Prints and returns the keypad bus figures since boot: clock Hz, scans per second, scan avg/max µs, LED write avg/max µs, transfers, failed attempts, failed transfers, boards dropped, stuck buses cleared. With reset true it prints, then counts again from now. Open Grid kit builds only.'
+    },
+    {
+        group: 'parterre',
+        kind: 'function',
+        device: 'parterre',
+        name: 'pt_key_adc',
+        sig: 'pt_key_adc(x, y)',
+        doc: "Returns a key's last ADC reading, 0-4095 (lower when pressed). monome grid builds only."
+    },
+    {
+        group: 'parterre',
+        kind: 'function',
+        device: 'parterre',
+        name: 'pt_grid_stats',
+        sig: 'pt_grid_stats(reset)',
+        doc: 'Prints and returns full key scans per second, samples skipped (late interrupts), LED writes and failed LED writes. With reset true it prints, then counts again from now. monome grid builds only.'
     },
     {
         group: 'parterre',
@@ -454,18 +494,18 @@ export const III_API = [
     {
         group: 'greenhouse tools',
         kind: 'function',
-        device: 'greenhouse',
+        device: 'parterre',
         name: 'gh_key',
         sig: 'gh_key(x, y, z)',
-        doc: 'Injects a key event as if pressed on the grid (1-based).'
+        doc: 'Injects a key event as if pressed on the grid (1-based; z 1 press, 0 release). Grids only: achene has ach_key.'
     },
     {
         group: 'greenhouse tools',
         kind: 'function',
-        device: 'greenhouse',
+        device: 'parterre',
         name: 'gh_mirror',
         sig: 'gh_mirror(on)',
-        doc: "Streams LED frames as ^^grid(...) lines (greenhouse's grid view)."
+        doc: "Streams LED frames as ^^grid(...) lines (greenhouse's grid view); sends one frame at once. Turns itself off when the serial port closes. Grids only: achene has ach_mirror."
     },
     {
         group: 'greenhouse tools',
@@ -473,7 +513,7 @@ export const III_API = [
         device: 'greenhouse',
         name: 'gh_dump_file',
         sig: 'gh_dump_file(name)',
-        doc: 'Prints a file as base64 lines, then its size and CRC-32 (used by backups).'
+        doc: 'Prints a file as base64 lines (128 characters each), then "size crc32" (CRC-32 as 8 hex digits) on a line of its own, and returns size, crc32. Reads in small pieces, so it works on files too big for cat() (used by backups).'
     },
     {
         group: 'greenhouse tools',
@@ -481,7 +521,7 @@ export const III_API = [
         device: 'greenhouse',
         name: 'gh_rename_file',
         sig: 'gh_rename_file(old, new)',
-        doc: 'Renames a file in one step, replacing new if it exists.'
+        doc: 'Renames a file in one step (one littlefs operation, safe against a power cut), replacing new if it exists. Returns true, or nil and a message.'
     },
     {
         group: 'greenhouse tools',
@@ -489,7 +529,7 @@ export const III_API = [
         device: 'greenhouse',
         name: 'gh_board',
         sig: 'gh_board()',
-        doc: 'Returns the board this firmware is built for, e.g. "rp2040_zero" (picks the update file).'
+        doc: 'Returns the board this firmware is built for, e.g. "rp2040_zero" or "pico2" (picks the update file).'
     },
     {
         group: 'greenhouse tools',
@@ -497,7 +537,7 @@ export const III_API = [
         device: 'greenhouse',
         name: 'gh_midi_monitor',
         sig: 'gh_midi_monitor(on)',
-        doc: 'Reports every MIDI message sent and received as ^^midi(...) lines (the MIDI monitor).'
+        doc: 'Reports every MIDI message sent and received as ^^midi(<i|o>,<b1>,<b2>,<b3>) lines, bytes in hex (the MIDI monitor). Off by default.'
     },
     {
         group: 'greenhouse tools',
@@ -505,7 +545,7 @@ export const III_API = [
         device: 'greenhouse',
         name: 'gh_midi_counts',
         sig: 'gh_midi_counts(on)',
-        doc: 'Reports MIDI totals and the clock tempo as ^^midic(...) lines, at most twice a second.'
+        doc: 'Reports ^^midic(<in>,<out>,<bpm x10>) lines: message totals since boot and the clock tempo (0 without a recent clock), at most twice a second and only when they change.'
     },
     {
         group: 'achene',
@@ -656,8 +696,8 @@ export const III_API = [
         kind: 'function',
         device: 'achene',
         name: 'screen_type',
-        sig: 'screen_type(t)',
-        doc: 'Sets the OLED controller: "ssd1309" (the 2.42" module, default), "sh1106" or "ssd1306".'
+        sig: 'screen_type(t, bus)',
+        doc: 'Sets the OLED controller: "ssd1309" (the 2.42" module, default), "sh1106" or "ssd1306"; bus "spi" (default on the Pico boards) or "i2c" (the only one on the XIAO). Returns true if the display answered (always true on SPI, which can\'t tell).'
     },
     {
         group: 'achene screen',
@@ -665,7 +705,7 @@ export const III_API = [
         device: 'achene',
         name: 'screen_present',
         sig: 'screen_present()',
-        doc: 'true if an OLED answered on its I2C bus.'
+        doc: 'true if an OLED answered at start-up or the last screen_type().'
     },
     {
         group: 'achene',
@@ -697,7 +737,7 @@ export const III_API = [
         device: 'achene',
         name: 'ach_enc',
         sig: 'ach_enc(n, d)',
-        doc: "Injects an encoder turn, as if from the hardware (greenhouse's achene view, tests)."
+        doc: "Injects an encoder turn of d detents (clamped to ±1000), as if from the hardware (greenhouse's achene view, tests)."
     },
     {
         group: 'achene',
@@ -727,9 +767,81 @@ export const III_API = [
         group: 'achene',
         kind: 'function',
         device: 'achene',
+        name: 'ach_home',
+        sig: 'ach_home()',
+        doc: 'Goes home, as holding E1 + E8 pushed for a second does: all notes off on every channel, LEDs and screen cleared, Lua restarted with lib.lua and init.lua.'
+    },
+    {
+        group: 'achene',
+        kind: 'function',
+        device: 'achene',
+        name: 'ach_from_home',
+        sig: 'ach_from_home()',
+        doc: 'true once after going home (so a launcher can skip its autostart), false after any other start.'
+    },
+    {
+        group: 'achene',
+        kind: 'function',
+        device: 'achene',
+        name: 'ach_launcher',
+        sig: 'ach_launcher()',
+        doc: 'Runs the launcher built into the firmware, from a script or the REPL.'
+    },
+    {
+        group: 'achene',
+        kind: 'function',
+        device: 'achene',
+        name: 'ach_read_head',
+        sig: 'ach_read_head(name, n)',
+        doc: "Returns a file's first n bytes (default 256, at most 1024), stopping at a NUL; nil if there's no such file. Reads a big script's first line without loading it whole."
+    },
+    {
+        group: 'achene sync and thru',
+        kind: 'event',
+        device: 'achene',
+        name: 'event_sync',
+        sig: 'event_sync()',
+        doc: "Define this to hear each pulse at the sync in jack. The pulse also arrives as MIDI clock in event_midi when sync_in_config's clock is on."
+    },
+    {
+        group: 'achene sync and thru',
+        kind: 'function',
+        device: 'achene',
+        name: 'sync_out_config',
+        sig: 'sync_out_config(ppqn, ms, follow)',
+        doc: 'Sets the sync out jack: a pulse every 24/ppqn MIDI clocks (ppqn divides 24; default 2), ms long (1-1000; default 15), following "auto" (the clock received while one arrives, else the one sent; default), "received", "sent" or "off". Keeps what is left out; returns ppqn, ms, follow. Start restarts the count; Stop holds the pulses.'
+    },
+    {
+        group: 'achene sync and thru',
+        kind: 'function',
+        device: 'achene',
+        name: 'sync_in_config',
+        sig: 'sync_in_config(ppqn, clock)',
+        doc: "Sets the sync in jack: pulses at ppqn (divides 24; default 2); with clock true (default) each pulse becomes MIDI clock received, its 24/ppqn clocks spread over the last pulse's interval. Returns ppqn, clock."
+    },
+    {
+        group: 'achene sync and thru',
+        kind: 'function',
+        device: 'achene',
+        name: 'sync_pulse',
+        sig: 'sync_pulse()',
+        doc: 'Sends one pulse at sync out now (works with follow "off").'
+    },
+    {
+        group: 'achene sync and thru',
+        kind: 'function',
+        device: 'achene',
+        name: 'midi_thru',
+        sig: 'midi_thru(usb_trs, trs_usb, trs_trs, clock)',
+        doc: "Passes incoming MIDI on in C, before the script sees it: USB to TRS, TRS to USB, TRS to TRS; clock true passes real time and song position too (the sync jack's clock never). A missing argument is off; all off at power-up. midi_thru() returns the four."
+    },
+    {
+        group: 'achene',
+        kind: 'function',
+        device: 'achene',
         name: 'ach_mirror',
         sig: 'ach_mirror(on)',
-        doc: "Streams the key LEDs and screen as ^^achled / ^^achscr lines (greenhouse's achene view)."
+        doc: "Streams the key LEDs as ^^achled(<rrggbb per key>) when they change and each changed screen page as ^^achscr(<page 0-7>,<256 hex>) (128 column bytes, bit 0 the top row), for greenhouse's achene view. Sends everything once when turned on, and turns itself off when the serial port closes."
     }
 ];
 
