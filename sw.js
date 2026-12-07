@@ -1,11 +1,12 @@
 // Bump CACHE when the list below changes; old caches are deleted on activate.
-const CACHE = 'greenhouse-v40';
+const CACHE = 'greenhouse-v41';
 
 // Relative to this file, so the app works from any path (e.g. GitHub Pages
 // project sites), not only from the site root.
 const APP_SHELL_FILES = [
     './',
     './index.html',
+    './reference.html',
     './style.css',
     './refresh.css',
     './achene.css',

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- The iii reference in a window of its own (greenhouse's ⧉ button), to keep
+         beside the editor or on another screen. Works offline, from js/iii-api.js.
+         ?device=grid|arc|achene&tools=1 picks the device, ?q= a search; greenhouse
+         sends F1 lookups here with postMessage({ referenceQuery }). -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101010">
+    <title>iii reference · greenhouse</title>
+    <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="refresh.css">
+</head>
+
+<body class="reference-page">
+    <div class="reference-content">
+        <div class="reference-header">
+            <input type="search" id="referenceSearch" class="reference-search"
+                placeholder="search, e.g. grid_led or metro" aria-label="search the reference">
+            <select id="referenceDevice" class="reference-device" aria-label="device">
+                <option value="all">every device</option>
+                <option value="grid">grid (stock iii)</option>
+                <option value="parterre">parterre</option>
+                <option value="achene">achene</option>
+                <option value="arc">arc</option>
+            </select>
+        </div>
+        <div id="referenceList" class="reference-list"></div>
+        <div class="reference-footer">
+            <span>F1 in greenhouse's editor looks up here</span>
+            <div class="repl-actions-spacer"></div>
+            <a href="https://github.com/VoltageFoundryMod/greenhouse/blob/main/docs/API.md" target="_blank"
+                rel="noopener noreferrer" title="greenhouse's full API docs: devices, differences, the serial protocol">full docs ↗</a>
+            <a href="https://monome.org/docs/iii/code" target="_blank" rel="noopener noreferrer"
+                title="monome's iii documentation">monome ↗</a>
+        </div>
+    </div>
+
+    <script type="module">
+        import { apiFor } from './js/iii-api.js';
+        import { renderReference } from './js/reference.js';
+
+        // each choice of the device menu, as apiFor() takes it
+        const DEVICES = {
+            all: { tools: true },
+            grid: { deviceId: 'grid' },
+            parterre: { deviceId: 'grid', tools: true },
+            achene: { deviceId: 'achene', tools: true },
+            arc: { deviceId: 'arc' }
+        };
+
+        const search = /** @type {HTMLInputElement} */ (document.getElementById('referenceSearch'));
+        const device = /** @type {HTMLSelectElement} */ (document.getElementById('referenceDevice'));
+        const list = /** @type {HTMLElement} */ (document.getElementById('referenceList'));
+
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get('device');
+        const tools = params.get('tools') === '1';
+        device.value = id === 'achene' ? 'achene' : id === 'arc' ? 'arc' : id === 'grid' ? (tools ? 'parterre' : 'grid') : 'all';
+        search.value = params.get('q') || '';
+
+        const render = () => renderReference(list, apiFor(DEVICES[device.value] || DEVICES.all), search.value);
+        search.addEventListener('input', render);
+        device.addEventListener('change', render);
+
+        // a lookup from greenhouse (F1 in its editor)
+        window.addEventListener('message', (event) => {
+            if (event.origin !== window.location.origin) return;
+            const query = event.data?.referenceQuery;
+            if (typeof query !== 'string') return;
+            search.value = query;
+            render();
+        });
+
+        render();
+        search.focus();
+    </script>
+</body>
+
+</html>

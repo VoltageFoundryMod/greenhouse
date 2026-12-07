@@ -88,6 +88,13 @@ while it's stale. When a firmware adds or changes a Lua call, update its entry i
 `../parterre/third_party/iii/vm.c` and `lua/lib.lua`), then run `make manual-api`. The rest
 of the file (versions, differences, protocol, probes) is edited by hand.
 
+In the app the reference has three homes, one content (`#referenceContent`, rendered by
+`js/reference.js`): a modal, a dock pinned right of the work area (`#referenceDock`; the
+content is moved there; pinned, open and width kept in `webdiii.reference*`), and
+`reference.html`, a standalone window that imports `js/iii-api.js` itself and takes F1
+lookups by `postMessage({ referenceQuery })`. Logic in `js/editor-ui.js`; F1 is
+`ScriptEditor.wordAtCursor()` in `js/editor.js`.
+
 ## trellis's preset editor
 
 `js/trellis-preset.js` reads and writes the preset files of achene's trellis script
