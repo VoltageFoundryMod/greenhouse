@@ -11,7 +11,7 @@ PORT ?= 8000
 
 UPSTREAM ?= https://github.com/monome/web-diii
 
-.PHONY: all help web dist clean install check format format-check vendor test upstream achene-layout manual-blocks
+.PHONY: all help web dist clean install check format format-check vendor test upstream achene-layout manual-blocks manual-api
 
 all: web
 
@@ -25,11 +25,12 @@ help:
 	@echo "  make check          type-check the modules listed in tsconfig.json"
 	@echo "  make format         format the JS in place (Prettier)"
 	@echo "  make format-check   fail if anything is not formatted"
-	@echo "  make test           format-check, check, the runtime parts' needs, the virtual grid, trellis presets"
+	@echo "  make test           format-check, check, the runtime parts' needs, the virtual grid, trellis presets, docs/API.md"
 	@echo "  make vendor         rebuild vendor/ (the code editor bundle)"
 	@echo "Devices:"
 	@echo "  make achene-layout  copy achene's panel layout (../achene/hardware/layout.json) into js/"
 	@echo "  make manual-blocks  write graft's block reference (docs/manual/Blocks.md) from js/patch-blocks.js"
+	@echo "  make manual-api     write the Lua API reference in docs/API.md from js/iii-api.js"
 	@echo "Upstream:"
 	@echo "  make upstream       merge monome/web-diii main into the current branch"
 	@echo "Options: PORT=8080"
@@ -63,6 +64,7 @@ test: format-check check
 	$(NODE) tools/check-runtime.mjs
 	$(NODE) tools/check-virtual.mjs
 	$(NODE) tools/check-trellis-preset.mjs
+	$(NODE) tools/manual-api.mjs --check
 
 vendor: node_modules
 	$(NPM) run vendor
@@ -77,3 +79,7 @@ achene-layout: node_modules
 
 manual-blocks:
 	$(NODE) tools/manual-blocks.mjs
+
+# the API reference follows the editor's list (js/iii-api.js); run after changing an entry
+manual-api:
+	$(NODE) tools/manual-api.mjs

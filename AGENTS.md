@@ -73,7 +73,20 @@ runtime changes. `tools/patch-preview.html` runs the drawer without a device. De
   stays hidden otherwise; stock iii devices must keep working.
 - Views talk to the firmware only through the serial protocol: Lua calls in, `^^name(...)`
   lines out. Nothing is shared at build time with the firmware repos, so document every
-  message on both sides.
+  message on both sides: here in `docs/API.md` (its protocol and probe tables).
+
+## The Lua API reference
+
+`docs/API.md` documents every Lua call on the devices greenhouse supports (stock iii, grid,
+arc, parterre's `pt_*`, greenhouse's `gh_*`, achene's), how parterre and achene differ from
+stock iii, and the serial protocol. Its reference section is generated from `js/iii-api.js`
+(the list behind autocomplete, hover help and the offline reference) by `make manual-api`
+(`tools/manual-api.mjs`, between the `<!-- api:begin/end -->` markers); `make test` fails
+while it's stale. When a firmware adds or changes a Lua call, update its entry in
+`js/iii-api.js` from the firmware source (`device_lib[]` and the `help()` text in
+`../parterre/firmware/src/main.c`, `../achene/firmware/src/main.c`; iii's own in
+`../parterre/third_party/iii/vm.c` and `lua/lib.lua`), then run `make manual-api`. The rest
+of the file (versions, differences, protocol, probes) is edited by hand.
 
 ## trellis's preset editor
 
