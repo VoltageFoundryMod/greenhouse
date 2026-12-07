@@ -123,7 +123,7 @@ check(
     parsePreset('return {slots = {{"cc", 1, 99}}}').slots[0].kvel === defaultSlot(1, 1).kvel
 );
 
-// trellis.cfg, as trellis wrote it in the simulator (trellis 1.14.0)
+// trellis.cfg, as trellis wrote it in the simulator (trellis 1.14.0; stopped since 1.21.0)
 const cfgText = fs.readFileSync(path.join(here, 'trellis-cfg-fixture.cfg'), 'utf8');
 const cfg = parseCfg(cfgText);
 check('trellis.cfg comes back byte for byte', serializeCfg(cfg) === cfgText, serializeCfg(cfg));
@@ -132,6 +132,12 @@ const old = parseCfg('{preset = 2, bpm = 500, src = "int", ain = 0, saver = 7}')
 check(
     'an older one: defaults, ranges, its arp in off sends notes nowhere',
     old.preset === 2 && old.bpm === 300 && old.saver === 5 && old.klo === 'off' && old.khi === 'off' && old.agate === 50
+);
+check(
+    'stopped: run before 1.21.0, hold kept, nonsense run',
+    old.stopped === 'run' &&
+        parseCfg('{stopped = "hold"}').stopped === 'hold' &&
+        parseCfg('{stopped = "x"}').stopped === 'run'
 );
 check(
     'every setting has a default',

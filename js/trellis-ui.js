@@ -44,7 +44,7 @@ export const TRELLIS_CFG = 'trellis.cfg';
 const onOff = (/** @type {number} */ v) => (v === 1 ? 'on' : 'off');
 /** setup's pages as the settings dialog groups them: [key, label, as?] (CFG_FIELDS has the ranges) */
 const CFG_GROUPS = [
-    ['clock', [['bpm', 'bpm'], ['src', 'clock'], ['out', 'send clock', onOff], ['bpb', 'beats a bar']]],
+    ['clock', [['bpm', 'bpm'], ['src', 'clock'], ['out', 'send clock', onOff], ['bpb', 'beats a bar'], ['stopped', 'when stopped', (v) => (v === 'hold' ? 'wait: LFOs, motions, arp' : 'go on')]]],
     ['sync jacks', [['oppqn', 'out', (v) => `${v} ppq`], ['oms', 'width', (v) => `${v} ms`], ['follow', 'out follows'], ['ippqn', 'in', (v) => `${v} ppq`]]],
     ['MIDI thru', [['tut', 'USB › TRS', onOff], ['ttu', 'TRS › USB', onOff], ['ttt', 'TRS › TRS', onOff], ['tclk', 'clock too', onOff]]],
     ['arpeggiator', [['arp', 'arp', onOff], ['amode', 'mode'], ['adiv', 'rate'], ['aoct', 'octaves'], ['agate', 'gate', (v) => `${v}%`], ['alatch', 'latch', onOff], ['ach', 'channel']]],

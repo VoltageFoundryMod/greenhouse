@@ -213,7 +213,9 @@ export const CFG_FIELDS = [
     ['arp', 0, 0, 1], ['amode', 'up', ARP_MODES], ['adiv', '1/16', STEP_DIVS], ['aoct', 1, 1, 4],
     ['agate', 50, 5, 100], ['alatch', 0, 0, 1], ['ach', 1, 1, 16],
     ['split', -1, -1, 127], ['klo', 'arp', KDESTS], ['khi', 'arp', KDESTS], ['kroot', 60, 0, 127],
-    ['saver', 5, SAVERS]
+    ['saver', 5, SAVERS],
+    // trellis 1.21.0: stopped, LFOs, motions and the arp run on or hold
+    ['stopped', 'run', ['run', 'hold']]
 ]; // prettier-ignore
 
 /** trellis.cfg's text as settings; what's missing or out of range takes trellis's default */
