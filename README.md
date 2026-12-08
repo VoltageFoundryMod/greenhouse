@@ -49,7 +49,9 @@ attached:
 - **the Lua API**, written down: [docs/API.md](docs/API.md) lists every call a script can make,
   iii's own and what parterre and achene add (grid extras, encoders, RGB keys, the OLED, sync,
   MIDI thru), and the serial protocol greenhouse uses with them. The editor's autocomplete
-  and the offline **reference** come from the same list.
+  and the offline **reference** come from the same list; the reference can be pinned beside
+  the editor or opened in its own window (`reference.html`), and F1 in the editor looks up the
+  name at the cursor.
 
 Also on top of upstream:
 

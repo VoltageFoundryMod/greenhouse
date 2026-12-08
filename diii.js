@@ -99,6 +99,7 @@ class diiiApp {
         this.initPatch();
         this.bindPaneDividers();
         this.announceDraft();
+        this.restoreReference();
     }
 
     cacheElements() {
@@ -109,6 +110,11 @@ class diiiApp {
             referenceSearch: document.getElementById('referenceSearch'),
             referenceList: document.getElementById('referenceList'),
             referenceCloseBtn: document.getElementById('referenceCloseBtn'),
+            referenceContent: document.getElementById('referenceContent'),
+            referenceDock: document.getElementById('referenceDock'),
+            referenceResizer: document.getElementById('referenceResizer'),
+            referenceDockBtn: document.getElementById('referenceDockBtn'),
+            referencePopBtn: document.getElementById('referencePopBtn'),
 
             splitContainer: document.getElementById('splitContainer'),
             fileExplorerPane: document.getElementById('fileExplorerPane'),
@@ -354,11 +360,17 @@ class diiiApp {
         on(this.elements.appUpdateBtn, 'click', () => this.reloadForAppUpdate());
         on(this.elements.referenceSearch, 'input', () => this.renderReferenceList());
         on(this.elements.referenceCloseBtn, 'click', () => this.closeReference());
+        on(this.elements.referenceDockBtn, 'click', () => this.toggleReferenceDock());
+        on(this.elements.referencePopBtn, 'click', () => this.popOutReference());
+        on(this.elements.referenceResizer, 'pointerdown', (e) => this.startReferenceResize(e));
         on(this.elements.referenceModal, 'click', (e) => {
             if (e.target === this.elements.referenceModal) this.closeReference();
         });
         on(document, 'keydown', (e) => {
-            if (e.key === 'Escape' && this.elements.referenceModal?.style.display === 'flex') this.closeReference();
+            if (e.key !== 'Escape') return;
+            // over the page: always; pinned: only while typing in it
+            if (this.elements.referenceModal?.style.display === 'flex') this.closeReference();
+            else if (this.elements.referenceDock?.contains(document.activeElement)) this.closeReference();
         });
 
         this.iiiDevice.onDataReceived = (data) => this.handleiiiOutput(data);

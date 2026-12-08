@@ -86,7 +86,7 @@
                     target="_blank" rel="noopener noreferrer"
                     title="greenhouse on GitHub: source, issues, device views">github</a>
                 <button id="scriptReferenceBtn" class="repl-connection-btn"
-                    title="iii reference (works offline)">reference</button>
+                    title="iii reference (works offline; F1 in the editor looks up the name at the cursor)">reference</button>
             </div>
         </header>
 
@@ -473,6 +473,9 @@
                         <div id="editorHost" class="editor-host"></div>
                     </section>
                 </div>
+                <div id="referenceResizer" class="explorer-resizer reference-resizer" role="separator"
+                    aria-orientation="vertical" aria-label="resize reference" hidden></div>
+                <aside id="referenceDock" class="reference-dock" aria-label="iii reference" hidden></aside>
             </div>
         </div>
 
@@ -494,16 +497,27 @@
 
     <div role="dialog" aria-modal="true" aria-label="iii reference" id="referenceModal" class="modal"
         style="display: none;">
-        <div class="modal-content reference-content">
+        <div id="referenceContent" class="modal-content reference-content">
             <div class="reference-header">
                 <input type="search" id="referenceSearch" class="reference-search"
                     placeholder="search, e.g. grid_led or metro" aria-label="search the reference">
-                <a href="https://monome.org/docs/iii/code" target="_blank" rel="noopener noreferrer"
-                    class="repl-connection-btn" title="monome's iii documentation">online docs ↗</a>
+                <button type="button" id="referenceDockBtn" class="editor-close-btn reference-tool-btn"
+                    aria-label="pin beside the editor" aria-pressed="false"
+                    title="pin beside the editor (stays open while you type)">⇥</button>
+                <button type="button" id="referencePopBtn" class="editor-close-btn reference-tool-btn"
+                    aria-label="open in its own window" title="open in its own window (e.g. on a second screen)">⧉</button>
                 <button type="button" id="referenceCloseBtn" class="editor-close-btn" aria-label="close reference"
                     title="close (Esc)">✕</button>
             </div>
             <div id="referenceList" class="reference-list"></div>
+            <div class="reference-footer">
+                <span>F1 in the editor looks up the name at the cursor</span>
+                <div class="repl-actions-spacer"></div>
+                <a href="https://github.com/VoltageFoundryMod/greenhouse/blob/main/docs/API.md" target="_blank"
+                    rel="noopener noreferrer" title="greenhouse's full API docs: devices, differences, the serial protocol">full docs ↗</a>
+                <a href="https://monome.org/docs/iii/code" target="_blank" rel="noopener noreferrer"
+                    title="monome's iii documentation">monome ↗</a>
+            </div>
         </div>
     </div>
 

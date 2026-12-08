@@ -63,8 +63,13 @@ completes the names of functions and variables (twice: lists the options).
 | `^^c`       | restarts Lua without running anything                                         |
 
 The header's **help** button prints the same help as `h` and `help()`.
-**reference**, at the top right, opens iii's reference beside the console,
-searchable, and works offline too.
+**reference**, at the top right, opens iii's reference: every call a script
+can make on the connected device, searchable, and it works offline too. To keep
+it open while you write, **⇥** pins it beside the editor (drag its edge to
+resize; it stays pinned next time), and **⧉** opens it in a window of its own,
+for a second screen. In the editor, **F1** looks up the name at the cursor
+without leaving the code. **full docs** at its foot opens greenhouse's complete
+API documentation.
 
 ## Files
 

@@ -13,6 +13,13 @@ const STORAGE = {
     side: 'webdiii.editorWidth',
     stacked: 'webdiii.editorHeight'
 };
+// the reference pinned beside the editor: whether, whether it's open, its width
+const REFERENCE = {
+    docked: 'webdiii.referenceDocked',
+    open: 'webdiii.referenceOpen',
+    width: 'webdiii.referenceWidth'
+};
+const REFERENCE_WIDTH = { min: 260, max: 720, default: 380 };
 // what the console keeps next to / below the editor
 const CONSOLE_MIN = { side: 320, stacked: 160 };
 const EDITOR_MIN = { side: 320, stacked: 120 };
@@ -61,7 +68,8 @@ export const editorUiMethods = {
             this.scriptEditor = new ScriptEditor(this.elements.editorHost, {
                 onChange: (dirty) => this.updateEditorTitle(dirty),
                 onInput: () => this.saveDraftSoon(),
-                onSave: () => this.editorSave()
+                onSave: () => this.editorSave(),
+                onLookup: (word) => this.openReference(word, { lookup: true })
             });
             this.applyEditorWrap(loadSetting(WRAP_KEY) === 'on');
         }
@@ -126,17 +134,155 @@ export const editorUiMethods = {
         });
     },
 
-    openReference() {
-        const modal = this.elements.referenceModal;
-        if (!modal) return;
-        modal.style.display = 'flex';
+    // --- the reference: a window over the page, pinned beside the editor, or
+    // its own browser window (reference.html) --------------------------------
+
+    isReferenceDocked() {
+        return loadSetting(REFERENCE.docked) === 'yes';
+    },
+
+    /**
+     * Opens the reference where it lives (pinned or over the page); with a
+     * query, searches for it. A popped-out window, if open, takes the query.
+     * A lookup (F1 in the editor) leaves the cursor in the editor while pinned.
+     * @param {string} [query]
+     * @param {{ lookup?: boolean }} [options]
+     */
+    openReference(query, { lookup = false } = {}) {
+        if (query && this.referenceWindow && !this.referenceWindow.closed) {
+            this.referenceWindow.postMessage({ referenceQuery: query }, window.location.origin);
+            this.referenceWindow.focus();
+            return;
+        }
+        const search = this.elements.referenceSearch;
+        if (search && typeof query === 'string') search.value = query;
+        if (this.isReferenceDocked()) {
+            this.showReferenceDock(true);
+        } else if (this.elements.referenceModal) {
+            this.elements.referenceModal.style.display = 'flex';
+        }
         this.renderReferenceList();
-        this.elements.referenceSearch?.focus();
-        this.elements.referenceSearch?.select();
+        if (lookup && this.isReferenceDocked()) {
+            this.elements.referenceList?.scrollTo({ top: 0 });
+            return;
+        }
+        search?.focus();
+        search?.select();
     },
 
     closeReference() {
+        if (this.isReferenceDocked()) {
+            this.showReferenceDock(false);
+            this.scriptEditor?.focus();
+        } else if (this.elements.referenceModal) {
+            this.elements.referenceModal.style.display = 'none';
+        }
+    },
+
+    // the pin button: over the page <-> beside the editor (remembered)
+    toggleReferenceDock() {
+        saveSetting(REFERENCE.docked, this.isReferenceDocked() ? 'no' : 'yes');
         if (this.elements.referenceModal) this.elements.referenceModal.style.display = 'none';
+        this.placeReferenceContent();
+        this.openReference();
+    },
+
+    // moves the reference's content into the dock or back into the modal
+    placeReferenceContent() {
+        const content = this.elements.referenceContent;
+        const docked = this.isReferenceDocked();
+        const home = docked ? this.elements.referenceDock : this.elements.referenceModal;
+        if (content && home && content.parentElement !== home) home.append(content);
+        if (!docked) this.showReferenceDock(false, false);
+        const button = this.elements.referenceDockBtn;
+        if (button) {
+            button.classList.toggle('active', docked);
+            button.setAttribute('aria-pressed', String(docked));
+            button.textContent = docked ? '⇤' : '⇥';
+            button.title = docked
+                ? 'unpin (back to a window over the page)'
+                : 'pin beside the editor (stays open while you type)';
+        }
+    },
+
+    /**
+     * @param {boolean} show
+     * @param {boolean} [persist] remember it for the next visit
+     */
+    showReferenceDock(show, persist = true) {
+        const dock = this.elements.referenceDock;
+        if (!dock) return;
+        dock.hidden = !show;
+        if (this.elements.referenceResizer) this.elements.referenceResizer.hidden = !show;
+        if (show) {
+            const width = Number.parseInt(loadSetting(REFERENCE.width) || '', 10);
+            this.setReferenceWidth(Number.isFinite(width) ? width : REFERENCE_WIDTH.default, false);
+        }
+        if (persist) saveSetting(REFERENCE.open, show ? 'yes' : 'no');
+    },
+
+    // at start-up: pinned and open last time, so open again
+    restoreReference() {
+        this.placeReferenceContent();
+        if (this.isReferenceDocked() && loadSetting(REFERENCE.open) === 'yes') {
+            this.showReferenceDock(true);
+            this.renderReferenceList();
+        }
+    },
+
+    setReferenceWidth(width, persist = true) {
+        const dock = this.elements.referenceDock;
+        if (!dock) return;
+        const room = this.elements.splitContainer?.clientWidth || window.innerWidth;
+        const max = Math.max(REFERENCE_WIDTH.min, Math.min(REFERENCE_WIDTH.max, room - 480));
+        const clamped = Math.round(Math.max(REFERENCE_WIDTH.min, Math.min(max, width)));
+        dock.style.flex = `0 0 ${clamped}px`;
+        if (persist) saveSetting(REFERENCE.width, clamped);
+    },
+
+    startReferenceResize(event) {
+        const dock = this.elements.referenceDock;
+        const resizer = this.elements.referenceResizer;
+        if (!dock || !resizer) return;
+        event.preventDefault();
+        const start = event.clientX;
+        const startWidth = dock.getBoundingClientRect().width;
+        resizer.setPointerCapture(event.pointerId);
+        resizer.classList.add('dragging');
+        document.body.classList.add('is-resizing-explorer');
+        // the dock is on the right: dragging left grows it
+        const move = (e) => this.setReferenceWidth(startWidth - (e.clientX - start));
+        const end = () => {
+            resizer.classList.remove('dragging');
+            document.body.classList.remove('is-resizing-explorer');
+            resizer.removeEventListener('pointermove', move);
+            resizer.removeEventListener('pointerup', end);
+            resizer.removeEventListener('pointercancel', end);
+        };
+        resizer.addEventListener('pointermove', move);
+        resizer.addEventListener('pointerup', end);
+        resizer.addEventListener('pointercancel', end);
+    },
+
+    // the window button: reference.html in a window of its own, filtered for
+    // the connected device; F1 lookups go there while it's open
+    popOutReference() {
+        const params = new URLSearchParams();
+        if (this.iiiDevice.isConnected) {
+            const id = String(this.connectedDeviceLabel || '').toLowerCase();
+            if (id === 'grid' || id === 'arc' || id === 'achene') params.set('device', id);
+            if (this.editorExactFiles || this.gridSupported) params.set('tools', '1');
+        }
+        const query = this.elements.referenceSearch?.value.trim();
+        if (query) params.set('q', query);
+        const qs = params.toString();
+        this.referenceWindow = window.open(
+            `reference.html${qs ? `?${qs}` : ''}`,
+            'greenhouse-reference',
+            'popup,width=560,height=820'
+        );
+        if (this.referenceWindow) this.closeReference();
+        else this.outputLine('the browser blocked the reference window: allow pop-ups for this site');
     },
 
     renderReferenceList() {

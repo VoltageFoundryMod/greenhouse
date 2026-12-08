@@ -66,6 +66,7 @@ function hoverHelp(_types, _language, text, element) {
  * @property {(dirty: boolean) => void} [onChange] the text started or stopped differing from the saved one
  * @property {() => void} [onInput] the text changed (every edit)
  * @property {() => void} [onSave] Ctrl+S / Cmd+S
+ * @property {(word: string) => void} [onLookup] F1: the name at the cursor ('' if none)
  */
 
 export class ScriptEditor {
@@ -92,7 +93,32 @@ export class ScriptEditor {
                 event.preventDefault();
                 this.hooks.onSave?.();
             }
+            if (event.key === 'F1' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                event.preventDefault();
+                this.hooks.onLookup?.(this.wordAtCursor());
+            }
         });
+    }
+
+    /**
+     * The name around the cursor, dots and colons included ("metro.init",
+     * "m:start"), or the selection if it's on one line; '' when there's none.
+     * @returns {string}
+     */
+    wordAtCursor() {
+        const textarea = this.editor?.textarea;
+        if (!textarea) return '';
+        const { value, selectionStart: start, selectionEnd: end } = textarea;
+        if (end > start) {
+            const picked = value.slice(start, end).trim();
+            return picked.includes('\n') ? '' : picked;
+        }
+        const isName = (/** @type {string} */ c) => /[\w.:]/.test(c);
+        let a = start;
+        let b = start;
+        while (a > 0 && isName(value[a - 1])) a--;
+        while (b < value.length && isName(value[b])) b++;
+        return value.slice(a, b).replace(/^[.:]+|[.:]+$/g, '');
     }
 
     /**
