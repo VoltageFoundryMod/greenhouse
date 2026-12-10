@@ -696,8 +696,8 @@ export const III_API = [
         kind: 'function',
         device: 'achene',
         name: 'screen_type',
-        sig: 'screen_type(t, bus)',
-        doc: 'Sets the OLED controller: "ssd1309" (the 2.42" module, default), "sh1106" or "ssd1306"; bus "spi" (default on the Pico boards) or "i2c" (the only one on the XIAO). Returns true if the display answered (always true on SPI, which can\'t tell).'
+        sig: 'screen_type(t)',
+        doc: 'Sets the OLED controller: "ssd1309" (the 2.42" module, default), "sh1106" or "ssd1306". Returns true: the screen is on SPI, which can\'t tell whether one answered.'
     },
     {
         group: 'achene screen',
@@ -713,7 +713,7 @@ export const III_API = [
         device: 'achene',
         name: 'enc_count',
         sig: 'enc_count()',
-        doc: 'How many encoders this build has (12; 4 on a XIAO breadboard).'
+        doc: 'How many encoders achene has: 12.'
     },
     {
         group: 'achene',
@@ -721,7 +721,15 @@ export const III_API = [
         device: 'achene',
         name: 'key_count',
         sig: 'key_count()',
-        doc: 'How many keys this build has (16; 4 on a XIAO breadboard).'
+        doc: 'How many keys achene has: 16.'
+    },
+    {
+        group: 'achene',
+        kind: 'function',
+        device: 'achene',
+        name: 'ach_board_rev',
+        sig: 'ach_board_rev()',
+        doc: "The board's revision, read from its straps: 0 for rev A, 1 for rev 1.1."
     },
     {
         group: 'achene',

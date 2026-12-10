@@ -86,7 +86,9 @@ while it's stale. When a firmware adds or changes a Lua call, update its entry i
 `js/iii-api.js` from the firmware source (`device_lib[]` and the `help()` text in
 `../parterre/firmware/src/main.c`, `../achene/firmware/src/main.c`; iii's own in
 `../parterre/third_party/iii/vm.c` and `lua/lib.lua`), then run `make manual-api`. The rest
-of the file (versions, differences, protocol, probes) is edited by hand.
+of the file (versions, differences, protocol, probes) is edited by hand. achene's `docs/API.md`
+(its script writer's guide) is generated from the same list by `make api` in achene, whose
+`make check` compares it with achene's firmware.
 
 In the app the reference has three homes, one content (`#referenceContent`, rendered by
 `js/reference.js`): a modal, a dock pinned right of the work area (`#referenceDock`; the

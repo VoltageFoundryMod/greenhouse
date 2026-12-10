@@ -47,6 +47,8 @@ scripts for grids run on it unchanged.
   is not installed on any device; upload it to `require` it.
 - **Lines typed in the REPL** run as you send them, so the REPL takes any call below.
 
+For achene, its [guide for script writers](https://github.com/VoltageFoundryMod/achene/blob/main/docs/API.md) adds a template, recipes, the rules a script must follow and testing on a PC.
+
 ## Reference
 
 Signatures use the names of the arguments; an argument in a description with a default can be
@@ -220,8 +222,9 @@ Sections: [iii core](#iii-core) · [grid](#grid) · [arc](#arc) · [parterre](#p
 | `event_enc(n, d)` *(event: define it)* | Define this to handle encoder n (1-based) turning d detents; positive is clockwise. Steps are summed per main-loop pass, so a fast spin is one call with a bigger d. |
 | `event_enc_key(n, z)` *(event: define it)* | Define this to handle encoder n's push: z is 1 pressed, 0 released. |
 | `event_key(n, z)` *(event: define it)* | Define this to handle key n (1-based): z is 1 pressed, 0 released. |
-| `enc_count()` | How many encoders this build has (12; 4 on a XIAO breadboard). |
-| `key_count()` | How many keys this build has (16; 4 on a XIAO breadboard). |
+| `enc_count()` | How many encoders achene has: 12. |
+| `key_count()` | How many keys achene has: 16. |
+| `ach_board_rev()` | The board's revision, read from its straps: 0 for rev A, 1 for rev 1.1. |
 | `ach_led(r, g, b)` | Takes over the board's status LED (0-255 each, brightness from the brightest channel); ach_led() gives it back. |
 | `ach_enc(n, d)` | Injects an encoder turn of d detents (clamped to ±1000), as if from the hardware (greenhouse's achene view, tests). |
 | `ach_enc_key(n, z)` | Injects an encoder push or release, as if from the hardware. |
@@ -257,7 +260,7 @@ Sections: [iii core](#iii-core) · [grid](#grid) · [arc](#arc) · [parterre](#p
 | `screen_refresh()` | Shows what was drawn; only the pages that changed are sent to the OLED. |
 | `screen_contrast(v)` | Sets the OLED's contrast, 0-255. |
 | `screen_invert(on)` | Inverts the whole OLED (hardware, no redraw). |
-| `screen_type(t, bus)` | Sets the OLED controller: "ssd1309" (the 2.42" module, default), "sh1106" or "ssd1306"; bus "spi" (default on the Pico boards) or "i2c" (the only one on the XIAO). Returns true if the display answered (always true on SPI, which can't tell). |
+| `screen_type(t)` | Sets the OLED controller: "ssd1309" (the 2.42" module, default), "sh1106" or "ssd1306". Returns true: the screen is on SPI, which can't tell whether one answered. |
 | `screen_present()` | true if an OLED answered at start-up or the last screen_type(). |
 
 #### achene sync and thru
@@ -369,5 +372,7 @@ A feature shows only when its probe answers, so a stock iii device keeps working
   version.
 - When a `gh_*` call or the REPL changes, the virtual grid (`js/virtual-device.js`) changes too.
 - The firmware keeps its own lists: parterre's `README.md` (Lua extras) and `help()` text in
-  `firmware/src/main.c`; achene's `firmware/README.md` (Lua API) and `help()` text in
-  `firmware/src/main.c`.
+  `firmware/src/main.c`; achene's `help()` text in `firmware/src/main.c`.
+- achene's script writer's guide (`docs/API.md` in achene) takes its reference from this list
+  too (`make api` there), and its `make check` compares the list with achene's firmware: after
+  changing an achene, core or `gh_*` entry, run `make api` in achene.
