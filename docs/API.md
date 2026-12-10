@@ -11,12 +11,12 @@ the core calls.
 
 ## Which iii
 
-| device                    | iii underneath                                                                                  | `iii_version`  |
-| ------------------------- | ----------------------------------------------------------------------------------------------- | -------------- |
-| monome grid, arc (stock)  | monome's [iii](https://codeberg.org/tehn/iii), v1.1.3                                           | `v1.1.2` (v1.1.3 still builds in v1.1.2's `lib.lua`) |
-| parterre                  | iii v1.1.3 + `main`, with parterre's changes (`parterre/third_party/README.md` lists them)      | `v1.1.3-og3`   |
-| achene                    | the same tree as parterre, copied in (`achene/firmware/third_party/`), plus achene's own patches | `v1.1.3-og3`   |
-| virtual grid (greenhouse) | iii's `lib.lua` v1.1.2, unchanged (`vendor/iii-lib.lua`), on Fengari: see [VIRTUAL-GRID.md](VIRTUAL-GRID.md) | `v1.1.2` |
+| device                    | iii underneath                                                                                               | `iii_version`                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| monome grid, arc (stock)  | monome's [iii](https://codeberg.org/tehn/iii), v1.1.3                                                        | `v1.1.2` (v1.1.3 still builds in v1.1.2's `lib.lua`) |
+| parterre                  | iii v1.1.3 + `main`, with parterre's changes (`parterre/third_party/README.md` lists them)                   | `v1.1.3-og3`                                         |
+| achene                    | the same tree as parterre, copied in (`achene/firmware/third_party/`), plus achene's own patches             | `v1.1.3-og3`                                         |
+| virtual grid (greenhouse) | iii's `lib.lua` v1.1.2, unchanged (`vendor/iii-lib.lua`), on Fengari: see [VIRTUAL-GRID.md](VIRTUAL-GRID.md) | `v1.1.2`                                             |
 
 To see what is connected, type `print(device_id(), device_version(), iii_version)` in the REPL.
 `device_id()` returns `grid`, `arc` or `achene`; parterre answers `grid`, like monome's grids, so
@@ -69,7 +69,7 @@ Sections: [iii core](#iii-core) · [grid](#grid) · [arc](#arc) · [parterre](#p
 
 | call | what it does |
 | --- | --- |
-| `event_midi(byte1, byte2, byte3, port)` *(event: define it)* | Define this function to handle incoming MIDI, one message per call; midi_to_msg() turns the bytes into a table. On parterre and achene, port is where it came from: "usb", or a port of the device ("trs"; on achene "sync", the sync jack's clock, F8). SysEx arrives here from USB in 3-byte pieces; event_sysex gets whole messages. |
+| `event_midi(byte1, byte2, byte3, port)` *(event: define it)* | Define this function to handle incoming MIDI, one message per call; midi_to_msg() turns the bytes into a table. On parterre and achene, port is where it came from: "usb", a port of the device ("trs"; on achene "sync", the sync jack's clock, F8), or "internal" (clock_internal's ticks). SysEx arrives here from USB in 3-byte pieces; event_sysex gets whole messages. |
 | `midi_to_msg(data)` | Decodes a table of MIDI bytes into a labeled table, e.g. { type = "note_on", note = 60, vel = 100, ch = 1 }. |
 | `midi_out(msg, port)` | Sends a table: raw bytes, or a message table like the ones midi_to_msg() returns. On parterre and achene, port names where it goes ("usb", "trs" ...); without it, the ports midi_dest() set (every port by default). Stock iii ignores it. |
 | `midi_note_on(note, vel, ch, port)` | Sends a note on (defaults: note 66, vel 100, ch 1; channels 1-16). On parterre and achene, port names where it goes ("usb", "trs" ...); without it, the ports midi_dest() set (every port by default). Stock iii ignores it. |
@@ -213,6 +213,14 @@ Sections: [iii core](#iii-core) · [grid](#grid) · [arc](#arc) · [parterre](#p
 | `event_sysex(bytes, port)` *(event: define it)* | Define this to receive whole SysEx messages, F0 to F7, as a string (bytes:byte(i) reads one), with the port they came from. At most 1024 bytes: a longer one is dropped and reported. |
 | `midi_sysex(bytes, port)` | Sends one SysEx message given as a string from F0 to F7 (e.g. "\xF0\x7D\x01\xF7"), to port or the default ports. |
 
+#### clock
+
+| call | what it does |
+| --- | --- |
+| `clock_internal(bpm, port)` | Runs the internal clock: MIDI clock (F8, 24 a beat) at bpm (20-300), timed in C so a busy script doesn't delay it, to port, to no port with "none", or to midi_dest()'s ports without one. The script gets each tick in event_midi, as F8 from the port "internal". Called again, it changes the tempo in step. clock_internal(false) stops it; clock_internal() returns the tempo, or false. A Start the script sends brings the next tick to now. Stopped when the script ends. |
+| `bpm, port = clock_bpm()` | The tempo of the MIDI clock coming in, measured over the last beat (to a tenth), and the port it comes from; nil when none has come in the last second. |
+| `event_transport(state, port)` *(event: define it)* | Define this to hear "start", "stop" and "continue" received, with their port. They reach event_midi too (FA, FC, FB). |
+
 #### system
 
 | call | what it does |
@@ -300,18 +308,18 @@ Sections: [iii core](#iii-core) · [grid](#grid) · [arc](#arc) · [parterre](#p
 
 The Lua API is the same as stock iii's: scripts run unchanged. What differs is behaviour:
 
-| change                                   | what it does                                                                                                                                           |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| MIDI helpers in C                        | `midi_tx_many`, `midi_to_msg`, `midi_note_on`, `midi_note_off` and `midi_cc` are written in C, with the same results as `lib.lua`'s Lua versions.     |
-| cached bytecode                          | a script of 8 KB or more is saved, once compiled, as `name.luac` beside it, and later loads use that. Changing the source (an upload, `fs_write_file`) compiles it again; `fs_remove_file` deletes the cache too. On achene, a bundled script's cache leaves out debug info while the file is the one the firmware installed, so its errors give no line number. |
-| uploads over a running script            | if the upload can't compile beside the running script for lack of memory, the script is stopped (Lua restarted with `lib.lua`, no `init.lua`) and the upload compiled again. |
-| long lines in uploads                    | an uploaded file keeps lines longer than the 512-byte line buffer (merged upstream, in the next stock release).                                         |
-| watchdog                                 | a script stuck for 8 s restarts the device; after a crash loop, `init.lua` is skipped.                                                                  |
-| `fs_read_file` (achene)                  | a file bigger than the largest free block raises a Lua error instead of crashing the device.                                                           |
-| `pset_write`                             | whole numbers keep their zeros (stock devices built from iii as it is may still have `lib.lua` v1.1.2, which writes 100 as 1 and 0 as nothing).         |
-| MIDI ports                               | a script's messages go to every port (USB, and TRS where there is one) unless a send names one or `midi_dest()` narrows them; `event_midi` gets the port as a fourth argument. On achene, TRS MIDI in and the sync jack's clock (port `"sync"`) arrive like USB. |
-| SysEx                                    | whole messages, up to 1024 bytes, reach `event_sysex(bytes, port)`; `midi_sysex(bytes, port)` sends one. USB SysEx still reaches `event_midi` in pieces. |
-| grid and arc calls (achene)              | achene has neither: its controls use `event_enc`, `event_enc_key` and `event_key`.                                                                       |
+| change                        | what it does                                                                                                                                                                                                                                                                                                                                                     |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MIDI helpers in C             | `midi_tx_many`, `midi_to_msg`, `midi_note_on`, `midi_note_off` and `midi_cc` are written in C, with the same results as `lib.lua`'s Lua versions.                                                                                                                                                                                                                |
+| cached bytecode               | a script of 8 KB or more is saved, once compiled, as `name.luac` beside it, and later loads use that. Changing the source (an upload, `fs_write_file`) compiles it again; `fs_remove_file` deletes the cache too. On achene, a bundled script's cache leaves out debug info while the file is the one the firmware installed, so its errors give no line number. |
+| uploads over a running script | if the upload can't compile beside the running script for lack of memory, the script is stopped (Lua restarted with `lib.lua`, no `init.lua`) and the upload compiled again.                                                                                                                                                                                     |
+| long lines in uploads         | an uploaded file keeps lines longer than the 512-byte line buffer (merged upstream, in the next stock release).                                                                                                                                                                                                                                                  |
+| watchdog                      | a script stuck for 8 s restarts the device; after a crash loop, `init.lua` is skipped.                                                                                                                                                                                                                                                                           |
+| `fs_read_file` (achene)       | a file bigger than the largest free block raises a Lua error instead of crashing the device.                                                                                                                                                                                                                                                                     |
+| `pset_write`                  | whole numbers keep their zeros (stock devices built from iii as it is may still have `lib.lua` v1.1.2, which writes 100 as 1 and 0 as nothing).                                                                                                                                                                                                                  |
+| MIDI ports                    | a script's messages go to every port (USB, and TRS where there is one) unless a send names one or `midi_dest()` narrows them; `event_midi` gets the port as a fourth argument. On achene, TRS MIDI in and the sync jack's clock (port `"sync"`) arrive like USB.                                                                                                 |
+| SysEx                         | whole messages, up to 1024 bytes, reach `event_sysex(bytes, port)`; `midi_sysex(bytes, port)` sends one. USB SysEx still reaches `event_midi` in pieces.                                                                                                                                                                                                         |
+| grid and arc calls (achene)   | achene has neither: its controls use `event_enc`, `event_enc_key` and `event_key`.                                                                                                                                                                                                                                                                               |
 
 ## The serial protocol
 
@@ -326,17 +334,17 @@ makes it a command. The line buffer holds **512 bytes**: a longer line typed or 
 (the device drops the first 512 bytes and runs what follows as a line of its own), so greenhouse keeps every line
 it sends under that.
 
-| command | what it does                                                                    |
-| ------- | ------------------------------------------------------------------------------- |
-| `^^i`   | restart Lua: run `lib.lua`, then `init.lua`                                      |
+| command | what it does                                                                      |
+| ------- | --------------------------------------------------------------------------------- |
+| `^^i`   | restart Lua: run `lib.lua`, then `init.lua`                                       |
 | `^^c`   | restart Lua with neither (greenhouse then runs `lib.lua` itself to stop a script) |
-| `^^r`   | reboot the device                                                               |
-| `^^b`   | reboot into the USB bootloader, for a firmware update                            |
-| `^^s`   | start receiving data                                                            |
-| `^^f`   | the data received is a file name: set it                                        |
-| `^^w`   | the data received is the file: check that it compiles, then write it            |
-| `^^p`   | print the file last named                                                       |
-| `^^g`   | print the name last set                                                         |
+| `^^r`   | reboot the device                                                                 |
+| `^^b`   | reboot into the USB bootloader, for a firmware update                             |
+| `^^s`   | start receiving data                                                              |
+| `^^f`   | the data received is a file name: set it                                          |
+| `^^w`   | the data received is the file: check that it compiles, then write it              |
+| `^^p`   | print the file last named                                                         |
+| `^^g`   | print the name last set                                                           |
 
 The letter can be either case. **An upload** is `^^s`, the file name, `^^f`, `^^s`, the file's
 lines, `^^w`. The device answers `-- receiving data`, `-- set filename: <name>` and
@@ -348,14 +356,14 @@ part of the file, so greenhouse sends nothing else during an upload.
 Anything a script prints arrives as text, shown in the REPL. Lines that start with `^^` are
 events for greenhouse; it handles them and keeps them out of the REPL.
 
-| line                               | from                          | what it carries                                                                                         |
-| ---------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `^^grid(<hex digit per key>)`      | `gh_mirror(true)` (grids)     | every LED level, 0-f, row by row from the top left; at most every 33 ms, only when a level changed     |
-| `^^achled(<rrggbb per key>)`       | `ach_mirror(true)` (achene)   | every key LED's colour, key 1 first; at most every 33 ms, when one changed                              |
-| `^^achscr(<page>,<256 hex>)`       | `ach_mirror(true)` (achene)   | one OLED page (0-7, 8 rows each) that changed: 128 column bytes, bit 0 the top row; one page per pass   |
-| `^^midi(<i\|o>,<b1>,<b2>,<b3>)`    | `gh_midi_monitor(true)`       | a MIDI message received (`i`) or sent (`o`), bytes in hex                                               |
-| `^^midic(<in>,<out>,<bpm x10>)`    | `gh_midi_counts(true)`        | messages in and out since boot and the clock's tempo ×10 (0 without a recent clock), in decimal; at most twice a second, when they change |
-| `^^pw(<id>,<value>)`               | graft's runtime (watch block) | a watch block's latest value                                                                            |
+| line                            | from                          | what it carries                                                                                                                           |
+| ------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `^^grid(<hex digit per key>)`   | `gh_mirror(true)` (grids)     | every LED level, 0-f, row by row from the top left; at most every 33 ms, only when a level changed                                        |
+| `^^achled(<rrggbb per key>)`    | `ach_mirror(true)` (achene)   | every key LED's colour, key 1 first; at most every 33 ms, when one changed                                                                |
+| `^^achscr(<page>,<256 hex>)`    | `ach_mirror(true)` (achene)   | one OLED page (0-7, 8 rows each) that changed: 128 column bytes, bit 0 the top row; one page per pass                                     |
+| `^^midi(<i\|o>,<b1>,<b2>,<b3>)` | `gh_midi_monitor(true)`       | a MIDI message received (`i`) or sent (`o`), bytes in hex                                                                                 |
+| `^^midic(<in>,<out>,<bpm x10>)` | `gh_midi_counts(true)`        | messages in and out since boot and the clock's tempo ×10 (0 without a recent clock), in decimal; at most twice a second, when they change |
+| `^^pw(<id>,<value>)`            | graft's runtime (watch block) | a watch block's latest value                                                                                                              |
 
 `gh_mirror` and `ach_mirror` turn themselves off when the serial port closes; greenhouse turns
 them on again when it connects.
@@ -372,18 +380,18 @@ To read an answer, greenhouse wraps its commands between `print("__webdiii_begin
 
 A feature shows only when its probe answers, so a stock iii device keeps working:
 
-| feature                          | probe                                                                   |
-| -------------------------------- | ----------------------------------------------------------------------- |
-| device name                      | `print(device_id())`                                                    |
-| grid view                        | `gh_mirror ~= nil and grid_size_x ~= nil` (then the size)               |
-| achene view                      | `ach_mirror ~= nil` (then `gh_board()`, `enc_count()`, `key_count()`)   |
-| exact backups                    | `gh_dump_file ~= nil`                                                   |
-| atomic renames                   | `gh_rename_file ~= nil` (otherwise copy, then delete)                   |
-| MIDI monitor, activity counts    | `gh_midi_monitor ~= nil`, `gh_midi_counts ~= nil`                       |
-| C heap in the file list          | `gh_mem` (called as `gh_mem(true)`)                                     |
-| firmware updates                 | `gh_board()` and `device_version()`                                     |
-| monome serial mode (parterre)    | `pt_set_mode ~= nil`                                                    |
-| graft patch running              | `B and B.build`                                                         |
+| feature                       | probe                                                                 |
+| ----------------------------- | --------------------------------------------------------------------- |
+| device name                   | `print(device_id())`                                                  |
+| grid view                     | `gh_mirror ~= nil and grid_size_x ~= nil` (then the size)             |
+| achene view                   | `ach_mirror ~= nil` (then `gh_board()`, `enc_count()`, `key_count()`) |
+| exact backups                 | `gh_dump_file ~= nil`                                                 |
+| atomic renames                | `gh_rename_file ~= nil` (otherwise copy, then delete)                 |
+| MIDI monitor, activity counts | `gh_midi_monitor ~= nil`, `gh_midi_counts ~= nil`                     |
+| C heap in the file list       | `gh_mem` (called as `gh_mem(true)`)                                   |
+| firmware updates              | `gh_board()` and `device_version()`                                   |
+| monome serial mode (parterre) | `pt_set_mode ~= nil`                                                  |
+| graft patch running           | `B and B.build`                                                       |
 
 ## Keeping this in step
 

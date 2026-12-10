@@ -157,7 +157,7 @@ export const III_API = [
         kind: 'event',
         name: 'event_midi',
         sig: 'event_midi(byte1, byte2, byte3, port)',
-        doc: 'Define this function to handle incoming MIDI, one message per call; midi_to_msg() turns the bytes into a table. On parterre and achene, port is where it came from: "usb", or a port of the device ("trs"; on achene "sync", the sync jack\'s clock, F8). SysEx arrives here from USB in 3-byte pieces; event_sysex gets whole messages.'
+        doc: 'Define this function to handle incoming MIDI, one message per call; midi_to_msg() turns the bytes into a table. On parterre and achene, port is where it came from: "usb", a port of the device ("trs"; on achene "sync", the sync jack\'s clock, F8), or "internal" (clock_internal\'s ticks). SysEx arrives here from USB in 3-byte pieces; event_sysex gets whole messages.'
     },
     {
         group: 'midi',
@@ -231,6 +231,32 @@ export const III_API = [
         name: 'midi_sysex',
         sig: 'midi_sysex(bytes, port)',
         doc: 'Sends one SysEx message given as a string from F0 to F7 (e.g. "\\xF0\\x7D\\x01\\xF7"), to port or the default ports.'
+    },
+
+    // clock
+    {
+        group: 'clock',
+        kind: 'function',
+        device: 'extended',
+        name: 'clock_internal',
+        sig: 'clock_internal(bpm, port)',
+        doc: 'Runs the internal clock: MIDI clock (F8, 24 a beat) at bpm (20-300), timed in C so a busy script doesn\'t delay it, to port, to no port with "none", or to midi_dest()\'s ports without one. The script gets each tick in event_midi, as F8 from the port "internal". Called again, it changes the tempo in step. clock_internal(false) stops it; clock_internal() returns the tempo, or false. A Start the script sends brings the next tick to now. Stopped when the script ends.'
+    },
+    {
+        group: 'clock',
+        kind: 'function',
+        device: 'extended',
+        name: 'clock_bpm',
+        sig: 'bpm, port = clock_bpm()',
+        doc: 'The tempo of the MIDI clock coming in, measured over the last beat (to a tenth), and the port it comes from; nil when none has come in the last second.'
+    },
+    {
+        group: 'clock',
+        kind: 'event',
+        device: 'extended',
+        name: 'event_transport',
+        sig: 'event_transport(state, port)',
+        doc: 'Define this to hear "start", "stop" and "continue" received, with their port. They reach event_midi too (FA, FC, FB).'
     },
 
     // metro
