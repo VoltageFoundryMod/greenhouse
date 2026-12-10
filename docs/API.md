@@ -14,8 +14,8 @@ the core calls.
 | device                    | iii underneath                                                                                  | `iii_version`  |
 | ------------------------- | ----------------------------------------------------------------------------------------------- | -------------- |
 | monome grid, arc (stock)  | monome's [iii](https://codeberg.org/tehn/iii), v1.1.3                                           | `v1.1.2` (v1.1.3 still builds in v1.1.2's `lib.lua`) |
-| parterre                  | iii v1.1.3 + `main`, with parterre's changes (`parterre/third_party/README.md` lists them)      | `v1.1.3-og2`   |
-| achene                    | the same tree as parterre, copied in (`achene/firmware/third_party/`), plus achene's own patches | `v1.1.3-og2`   |
+| parterre                  | iii v1.1.3 + `main`, with parterre's changes (`parterre/third_party/README.md` lists them)      | `v1.1.3-og3`   |
+| achene                    | the same tree as parterre, copied in (`achene/firmware/third_party/`), plus achene's own patches | `v1.1.3-og3`   |
 | virtual grid (greenhouse) | iii's `lib.lua` v1.1.2, unchanged (`vendor/iii-lib.lua`), on Fengari: see [VIRTUAL-GRID.md](VIRTUAL-GRID.md) | `v1.1.2` |
 
 To see what is connected, type `print(device_id(), device_version(), iii_version)` in the REPL.
@@ -31,7 +31,8 @@ scripts for grids run on it unchanged.
   removes it. `lib.lua` is rewritten when it is missing or older than the firmware's.
 - **Events are functions you define.** The firmware calls them by name when something happens.
   Leave one undefined and that event is ignored:
-  `event_midi(b1, b2, b3)` on every device; `event_grid(x, y, z)` on grids;
+  `event_midi(b1, b2, b3)` on every device (with the port as a fourth argument, and
+  `event_sysex(bytes, port)`, on parterre and achene); `event_grid(x, y, z)` on grids;
   `event_arc(n, d)` and `event_arc_key(n, z)` on an arc; `event_enc(n, d)`,
   `event_enc_key(n, z)`, `event_key(n, z)` and `event_sync()` on achene. `metro_event` belongs
   to `lib.lua` (it runs the metros): don't redefine it.
@@ -58,7 +59,7 @@ left out.
 
 <!-- Made by tools/manual-api.mjs from js/iii-api.js: edit the entries there, then run make manual-api. -->
 
-Sections: [iii core](#iii-core) · [grid](#grid) · [arc](#arc) · [parterre](#parterre) · [greenhouse tools](#greenhouse-tools) · [achene](#achene)
+Sections: [iii core](#iii-core) · [grid](#grid) · [arc](#arc) · [parterre](#parterre) · [parterre and achene](#parterre-and-achene) · [greenhouse tools](#greenhouse-tools) · [achene](#achene)
 
 ### iii core
 
@@ -68,14 +69,14 @@ Sections: [iii core](#iii-core) · [grid](#grid) · [arc](#arc) · [parterre](#p
 
 | call | what it does |
 | --- | --- |
-| `event_midi(byte1, byte2, byte3)` *(event: define it)* | Define this function to handle incoming MIDI, one message per call; midi_to_msg() turns the bytes into a table. On achene, TRS MIDI in and the sync jack (as clock, F8) arrive here too; SysEx from TRS is dropped. |
+| `event_midi(byte1, byte2, byte3, port)` *(event: define it)* | Define this function to handle incoming MIDI, one message per call; midi_to_msg() turns the bytes into a table. On parterre and achene, port is where it came from: "usb", or a port of the device ("trs"; on achene "sync", the sync jack's clock, F8). SysEx arrives here from USB in 3-byte pieces; event_sysex gets whole messages. |
 | `midi_to_msg(data)` | Decodes a table of MIDI bytes into a labeled table, e.g. { type = "note_on", note = 60, vel = 100, ch = 1 }. |
-| `midi_out(msg)` | Sends a table to the USB MIDI port: raw bytes, or a message table like the ones midi_to_msg() returns. |
-| `midi_note_on(note, vel, ch)` | Sends a note on (defaults: note 66, vel 100, ch 1; channels 1-16). |
-| `midi_note_off(note, vel, ch)` | Sends a note off (defaults: note 66, vel 100, ch 1). |
-| `midi_cc(cc, val, ch)` | Sends a control change (defaults: cc 1, val 100, ch 1). |
-| `midi_tx(byte1, byte2, byte3)` | Sends one raw MIDI message; only the message's own bytes go out (a clock, F8, is one byte). |
-| `midi_tx_many(bytes)` | Sends a table of raw bytes, three at a time through midi_tx(); midi_out() uses it for raw tables. |
+| `midi_out(msg, port)` | Sends a table: raw bytes, or a message table like the ones midi_to_msg() returns. On parterre and achene, port names where it goes ("usb", "trs" ...); without it, the ports midi_dest() set (every port by default). Stock iii ignores it. |
+| `midi_note_on(note, vel, ch, port)` | Sends a note on (defaults: note 66, vel 100, ch 1; channels 1-16). On parterre and achene, port names where it goes ("usb", "trs" ...); without it, the ports midi_dest() set (every port by default). Stock iii ignores it. |
+| `midi_note_off(note, vel, ch, port)` | Sends a note off (defaults: note 66, vel 100, ch 1). On parterre and achene, port names where it goes ("usb", "trs" ...); without it, the ports midi_dest() set (every port by default). Stock iii ignores it. |
+| `midi_cc(cc, val, ch, port)` | Sends a control change (defaults: cc 1, val 100, ch 1). On parterre and achene, port names where it goes ("usb", "trs" ...); without it, the ports midi_dest() set (every port by default). Stock iii ignores it. |
+| `midi_tx(byte1, byte2, byte3, port)` | Sends one raw MIDI message; only the message's own bytes go out (a clock, F8, is one byte). On parterre and achene, port names where it goes ("usb", "trs" ...); without it, the ports midi_dest() set (every port by default). Stock iii ignores it. |
+| `midi_tx_many(bytes, port)` | Sends a table of raw bytes, three at a time through midi_tx(); midi_out() uses it for raw tables. On parterre and achene, port names where it goes ("usb", "trs" ...); without it, the ports midi_dest() set (every port by default). Stock iii ignores it. |
 
 #### metro
 
@@ -200,6 +201,24 @@ Sections: [iii core](#iii-core) · [grid](#grid) · [arc](#arc) · [parterre](#p
 | `gh_key(x, y, z)` | Injects a key event as if pressed on the grid (1-based; z 1 press, 0 release). Grids only: achene has ach_key. |
 | `gh_mirror(on)` | Streams LED frames as ^^grid(...) lines (greenhouse's grid view); sends one frame at once. Turns itself off when the serial port closes. Grids only: achene has ach_mirror. |
 
+### parterre and achene
+
+*What parterre and achene add to iii's core; stock monome devices don't have these.*
+
+#### midi
+
+| call | what it does |
+| --- | --- |
+| `midi_dest(port, ...)` | Sets the ports a message goes to when a send names none: "usb", "trs" ..., or "all" (every port that sends, as when a script starts). Returns their names; with no arguments it only returns them. An unknown port is an error. |
+| `event_sysex(bytes, port)` *(event: define it)* | Define this to receive whole SysEx messages, F0 to F7, as a string (bytes:byte(i) reads one), with the port they came from. At most 1024 bytes: a longer one is dropped and reported. |
+| `midi_sysex(bytes, port)` | Sends one SysEx message given as a string from F0 to F7 (e.g. "\xF0\x7D\x01\xF7"), to port or the default ports. |
+
+#### system
+
+| call | what it does |
+| --- | --- |
+| `device_features()` | What this device has, as a table: api (an integer raised with each addition to the Lua API), ports (the MIDI port names), sysex (the largest received), then the device's own: parterre adds board and grid = {cols, rows}; achene adds encoders, keys, screen = {w, h}, board, ii and cv. |
+
 ### greenhouse tools
 
 *Parterre and achene: the calls greenhouse itself relies on.*
@@ -290,7 +309,8 @@ The Lua API is the same as stock iii's: scripts run unchanged. What differs is b
 | watchdog                                 | a script stuck for 8 s restarts the device; after a crash loop, `init.lua` is skipped.                                                                  |
 | `fs_read_file` (achene)                  | a file bigger than the largest free block raises a Lua error instead of crashing the device.                                                           |
 | `pset_write`                             | whole numbers keep their zeros (stock devices built from iii as it is may still have `lib.lua` v1.1.2, which writes 100 as 1 and 0 as nothing).         |
-| MIDI on achene                           | every message a script sends also goes out the TRS jack; TRS MIDI in and the sync jack's clock reach `event_midi` like USB.                             |
+| MIDI ports                               | a script's messages go to every port (USB, and TRS where there is one) unless a send names one or `midi_dest()` narrows them; `event_midi` gets the port as a fourth argument. On achene, TRS MIDI in and the sync jack's clock (port `"sync"`) arrive like USB. |
+| SysEx                                    | whole messages, up to 1024 bytes, reach `event_sysex(bytes, port)`; `midi_sysex(bytes, port)` sends one. USB SysEx still reaches `event_midi` in pieces. |
 | grid and arc calls (achene)              | achene has neither: its controls use `event_enc`, `event_enc_key` and `event_key`.                                                                       |
 
 ## The serial protocol

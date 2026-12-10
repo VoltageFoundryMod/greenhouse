@@ -24,6 +24,11 @@ const SECTIONS = [
     ['grid', 'grid', "monome's grids on stock iii and parterre (any board), and the virtual grid."],
     ['arc', 'arc', "monome's arc on stock iii."],
     ['parterre', 'parterre', 'parterre firmware only (some only on one board family, as noted).'],
+    [
+        'extended',
+        'parterre and achene',
+        "what parterre and achene add to iii's core; stock monome devices don't have these."
+    ],
     ['greenhouse', 'greenhouse tools', 'parterre and achene: the calls greenhouse itself relies on.'],
     ['achene', 'achene', 'achene firmware only.']
 ];

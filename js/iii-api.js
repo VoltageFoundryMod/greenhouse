@@ -14,7 +14,7 @@
  * @property {string} doc one or two sentences
  * @property {string} group section in the reference
  * @property {'function' | 'event' | 'method' | 'property'} kind
- * @property {'grid' | 'arc' | 'parterre' | 'greenhouse' | 'achene'} [device]
+ * @property {'grid' | 'arc' | 'parterre' | 'greenhouse' | 'extended' | 'achene'} [device]
  */
 
 /** @type {ApiEntry[]} */
@@ -156,8 +156,8 @@ export const III_API = [
         group: 'midi',
         kind: 'event',
         name: 'event_midi',
-        sig: 'event_midi(byte1, byte2, byte3)',
-        doc: 'Define this function to handle incoming MIDI, one message per call; midi_to_msg() turns the bytes into a table. On achene, TRS MIDI in and the sync jack (as clock, F8) arrive here too; SysEx from TRS is dropped.'
+        sig: 'event_midi(byte1, byte2, byte3, port)',
+        doc: 'Define this function to handle incoming MIDI, one message per call; midi_to_msg() turns the bytes into a table. On parterre and achene, port is where it came from: "usb", or a port of the device ("trs"; on achene "sync", the sync jack\'s clock, F8). SysEx arrives here from USB in 3-byte pieces; event_sysex gets whole messages.'
     },
     {
         group: 'midi',
@@ -170,43 +170,67 @@ export const III_API = [
         group: 'midi',
         kind: 'function',
         name: 'midi_out',
-        sig: 'midi_out(msg)',
-        doc: 'Sends a table to the USB MIDI port: raw bytes, or a message table like the ones midi_to_msg() returns.'
+        sig: 'midi_out(msg, port)',
+        doc: 'Sends a table: raw bytes, or a message table like the ones midi_to_msg() returns. On parterre and achene, port names where it goes ("usb", "trs" ...); without it, the ports midi_dest() set (every port by default). Stock iii ignores it.'
     },
     {
         group: 'midi',
         kind: 'function',
         name: 'midi_note_on',
-        sig: 'midi_note_on(note, vel, ch)',
-        doc: 'Sends a note on (defaults: note 66, vel 100, ch 1; channels 1-16).'
+        sig: 'midi_note_on(note, vel, ch, port)',
+        doc: 'Sends a note on (defaults: note 66, vel 100, ch 1; channels 1-16). On parterre and achene, port names where it goes ("usb", "trs" ...); without it, the ports midi_dest() set (every port by default). Stock iii ignores it.'
     },
     {
         group: 'midi',
         kind: 'function',
         name: 'midi_note_off',
-        sig: 'midi_note_off(note, vel, ch)',
-        doc: 'Sends a note off (defaults: note 66, vel 100, ch 1).'
+        sig: 'midi_note_off(note, vel, ch, port)',
+        doc: 'Sends a note off (defaults: note 66, vel 100, ch 1). On parterre and achene, port names where it goes ("usb", "trs" ...); without it, the ports midi_dest() set (every port by default). Stock iii ignores it.'
     },
     {
         group: 'midi',
         kind: 'function',
         name: 'midi_cc',
-        sig: 'midi_cc(cc, val, ch)',
-        doc: 'Sends a control change (defaults: cc 1, val 100, ch 1).'
+        sig: 'midi_cc(cc, val, ch, port)',
+        doc: 'Sends a control change (defaults: cc 1, val 100, ch 1). On parterre and achene, port names where it goes ("usb", "trs" ...); without it, the ports midi_dest() set (every port by default). Stock iii ignores it.'
     },
     {
         group: 'midi',
         kind: 'function',
         name: 'midi_tx',
-        sig: 'midi_tx(byte1, byte2, byte3)',
-        doc: "Sends one raw MIDI message; only the message's own bytes go out (a clock, F8, is one byte)."
+        sig: 'midi_tx(byte1, byte2, byte3, port)',
+        doc: 'Sends one raw MIDI message; only the message\'s own bytes go out (a clock, F8, is one byte). On parterre and achene, port names where it goes ("usb", "trs" ...); without it, the ports midi_dest() set (every port by default). Stock iii ignores it.'
     },
     {
         group: 'midi',
         kind: 'function',
         name: 'midi_tx_many',
-        sig: 'midi_tx_many(bytes)',
-        doc: 'Sends a table of raw bytes, three at a time through midi_tx(); midi_out() uses it for raw tables.'
+        sig: 'midi_tx_many(bytes, port)',
+        doc: 'Sends a table of raw bytes, three at a time through midi_tx(); midi_out() uses it for raw tables. On parterre and achene, port names where it goes ("usb", "trs" ...); without it, the ports midi_dest() set (every port by default). Stock iii ignores it.'
+    },
+    {
+        group: 'midi',
+        kind: 'function',
+        device: 'extended',
+        name: 'midi_dest',
+        sig: 'midi_dest(port, ...)',
+        doc: 'Sets the ports a message goes to when a send names none: "usb", "trs" ..., or "all" (every port that sends, as when a script starts). Returns their names; with no arguments it only returns them. An unknown port is an error.'
+    },
+    {
+        group: 'midi',
+        kind: 'event',
+        device: 'extended',
+        name: 'event_sysex',
+        sig: 'event_sysex(bytes, port)',
+        doc: 'Define this to receive whole SysEx messages, F0 to F7, as a string (bytes:byte(i) reads one), with the port they came from. At most 1024 bytes: a longer one is dropped and reported.'
+    },
+    {
+        group: 'midi',
+        kind: 'function',
+        device: 'extended',
+        name: 'midi_sysex',
+        sig: 'midi_sysex(bytes, port)',
+        doc: 'Sends one SysEx message given as a string from F0 to F7 (e.g. "\\xF0\\x7D\\x01\\xF7"), to port or the default ports.'
     },
 
     // metro
@@ -357,6 +381,14 @@ export const III_API = [
         name: 'device_id',
         sig: 'device_id()',
         doc: 'Returns the device name, e.g. "grid".'
+    },
+    {
+        group: 'system',
+        kind: 'function',
+        device: 'extended',
+        name: 'device_features',
+        sig: 'device_features()',
+        doc: "What this device has, as a table: api (an integer raised with each addition to the Lua API), ports (the MIDI port names), sysex (the largest received), then the device's own: parterre adds board and grid = {cols, rows}; achene adds encoders, keys, screen = {w, h}, board, ii and cv."
     },
     {
         group: 'system',
@@ -954,7 +986,7 @@ export const LUA_GLOBALS = [
  */
 export function apiFor({ deviceId = null, tools = false } = {}) {
     return III_API.filter((entry) => {
-        if (entry.device === 'greenhouse') return tools;
+        if (entry.device === 'greenhouse' || entry.device === 'extended') return tools;
         if (entry.device === 'parterre') return tools && (!deviceId || deviceId === 'grid');
         if (entry.device && deviceId && entry.device !== deviceId) return false;
         return true;
