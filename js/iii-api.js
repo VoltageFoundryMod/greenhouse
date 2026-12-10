@@ -609,7 +609,7 @@ export const III_API = [
         device: 'achene',
         name: 'key_led_budget',
         sig: 'key_led_budget(mA)',
-        doc: "Sets the LEDs' current limit (they're dimmed to stay under it); returns the limit and the last frame's estimated draw, in mA."
+        doc: "Sets the LEDs' current limit, at most 400 mA (250 by default): every LED is dimmed evenly to stay under it, and no script can turn that off. Returns the limit and the last frame's estimated draw, in mA."
     },
     {
         group: 'achene screen',
@@ -647,6 +647,22 @@ export const III_API = [
         group: 'achene screen',
         kind: 'function',
         device: 'achene',
+        name: 'screen_circle',
+        sig: 'screen_circle(x, y, r, c, fill)',
+        doc: 'Draws a circle of radius r around x, y: its outline, or filled with fill true; c as for screen_pixel (each pixel drawn once, so -1 inverts cleanly).'
+    },
+    {
+        group: 'achene screen',
+        kind: 'function',
+        device: 'achene',
+        name: 'screen_bitmap',
+        sig: 'screen_bitmap(x, y, w, h, bits, c)',
+        doc: 'Draws a 1-bit image w x h from the string bits: row by row from the top, MSB first, each row padded to whole bytes (the drawBitmap layout of Adafruit GFX). Set bits are drawn with c (as for screen_pixel); clear bits leave the screen as it is. Too few bytes is an error.'
+    },
+    {
+        group: 'achene screen',
+        kind: 'function',
+        device: 'achene',
         name: 'screen_text',
         sig: 'screen_text(x, y, s, c)',
         doc: "Draws text in an 8-row line from y down (the norns font's baseline is y + 6); returns the x after it. c as for screen_pixel."
@@ -664,8 +680,8 @@ export const III_API = [
         kind: 'function',
         device: 'achene',
         name: 'screen_font',
-        sig: 'screen_font(n)',
-        doc: 'Picks the font: 1 norns (default, proportional), 2 a fixed 5x7.'
+        sig: 'screen_font(n, scale)',
+        doc: 'Picks the font: 1 norns (default, proportional), 2 a fixed 5x7; scale 1-4 (default 1) draws each font pixel as a scale x scale block, so a line is 8 x scale rows tall and screen_text_width grows by the same factor.'
     },
     {
         group: 'achene screen',

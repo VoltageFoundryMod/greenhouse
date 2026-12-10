@@ -244,7 +244,7 @@ Sections: [iii core](#iii-core) · [grid](#grid) · [arc](#arc) · [parterre](#p
 | `key_led_all(r, g, b)` | Sets every key LED to one colour; shown at the next key_led_refresh(). |
 | `key_led_get(n)` | Returns key n's LED colour as r, g, b. |
 | `key_led_refresh()` | Sends the key LED colours to the LEDs. |
-| `key_led_budget(mA)` | Sets the LEDs' current limit (they're dimmed to stay under it); returns the limit and the last frame's estimated draw, in mA. |
+| `key_led_budget(mA)` | Sets the LEDs' current limit, at most 400 mA (250 by default): every LED is dimmed evenly to stay under it, and no script can turn that off. Returns the limit and the last frame's estimated draw, in mA. |
 
 #### achene screen
 
@@ -254,9 +254,11 @@ Sections: [iii core](#iii-core) · [grid](#grid) · [arc](#arc) · [parterre](#p
 | `screen_pixel(x, y, c)` | Sets a pixel (0-based, 128x64): c is 1 on, 0 off, -1 invert (default 1). |
 | `screen_line(x0, y0, x1, y1, c)` | Draws a line; c as for screen_pixel. |
 | `screen_rect(x, y, w, h, c, fill)` | Draws a rectangle's outline, or fills it with fill true; c as for screen_pixel. |
+| `screen_circle(x, y, r, c, fill)` | Draws a circle of radius r around x, y: its outline, or filled with fill true; c as for screen_pixel (each pixel drawn once, so -1 inverts cleanly). |
+| `screen_bitmap(x, y, w, h, bits, c)` | Draws a 1-bit image w x h from the string bits: row by row from the top, MSB first, each row padded to whole bytes (the drawBitmap layout of Adafruit GFX). Set bits are drawn with c (as for screen_pixel); clear bits leave the screen as it is. Too few bytes is an error. |
 | `screen_text(x, y, s, c)` | Draws text in an 8-row line from y down (the norns font's baseline is y + 6); returns the x after it. c as for screen_pixel. |
 | `screen_text_width(s)` | Width of s in pixels in the current font, including the 1 px gap after it. |
-| `screen_font(n)` | Picks the font: 1 norns (default, proportional), 2 a fixed 5x7. |
+| `screen_font(n, scale)` | Picks the font: 1 norns (default, proportional), 2 a fixed 5x7; scale 1-4 (default 1) draws each font pixel as a scale x scale block, so a line is 8 x scale rows tall and screen_text_width grows by the same factor. |
 | `screen_refresh()` | Shows what was drawn; only the pages that changed are sent to the OLED. |
 | `screen_contrast(v)` | Sets the OLED's contrast, 0-255. |
 | `screen_invert(on)` | Inverts the whole OLED (hardware, no redraw). |
