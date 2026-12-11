@@ -917,6 +917,40 @@ export const III_API = [
         sig: 'midi_thru(usb_trs, trs_usb, trs_trs, clock)',
         doc: "Passes incoming MIDI on in C, before the script sees it: USB to TRS, TRS to USB, TRS to TRS; clock true passes real time and song position too (the sync jack's clock never). A missing argument is off; all off at power-up. midi_thru() returns the four."
     },
+
+    // achene ii
+    {
+        group: 'achene ii',
+        kind: 'function',
+        device: 'achene',
+        name: 'ii_tx',
+        sig: 'ii_tx(addr, bytes)',
+        doc: 'Queues an ii message for the follower at addr (0-127): bytes is a string of 1-16 bytes, the command first, then its arguments as the follower reads them (string.pack builds them; lib_ii.lua does it for Just Friends, TXo and ER-301). Sent from C without waiting on the bus; returns false when the queue (32) is full. A follower that never answers is reported once on the console.'
+    },
+    {
+        group: 'achene ii',
+        kind: 'function',
+        device: 'achene',
+        name: 'ii_query',
+        sig: 'ii_query(addr, bytes, n)',
+        doc: 'Queues an ii question: sends bytes as ii_tx does, then reads n bytes (1-16) back, which arrive in event_ii. Returns false when the queue is full.'
+    },
+    {
+        group: 'achene ii',
+        kind: 'event',
+        device: 'achene',
+        name: 'event_ii',
+        sig: 'event_ii(addr, cmd, answer)',
+        doc: "Define this to get the answers to ii_query: the follower's address, the question's command byte, and the answer as a string of its bytes, or nil when the follower didn't answer. lib_ii.lua's ii.event decodes the answers to its getters."
+    },
+    {
+        group: 'achene ii',
+        kind: 'function',
+        device: 'achene',
+        name: 'ii_speed',
+        sig: 'ii_speed(khz)',
+        doc: 'Sets the ii bus speed, 10-400 kHz (100 at start-up, right for Eurorack ribbons; 400 on a short bus). Returns it; ii_speed() only returns it.'
+    },
     {
         group: 'achene',
         kind: 'function',

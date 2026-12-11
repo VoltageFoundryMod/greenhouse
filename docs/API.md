@@ -302,6 +302,15 @@ Sections: [iii core](#iii-core) · [grid](#grid) · [arc](#arc) · [parterre](#p
 | `sync_pulse()` | Sends one pulse at sync out now (works with follow "off"). |
 | `midi_thru(usb_trs, trs_usb, trs_trs, clock)` | Passes incoming MIDI on in C, before the script sees it: USB to TRS, TRS to USB, TRS to TRS; clock true passes real time and song position too (the sync jack's clock never). A missing argument is off; all off at power-up. midi_thru() returns the four. |
 
+#### achene ii
+
+| call | what it does |
+| --- | --- |
+| `ii_tx(addr, bytes)` | Queues an ii message for the follower at addr (0-127): bytes is a string of 1-16 bytes, the command first, then its arguments as the follower reads them (string.pack builds them; lib_ii.lua does it for Just Friends, TXo and ER-301). Sent from C without waiting on the bus; returns false when the queue (32) is full. A follower that never answers is reported once on the console. |
+| `ii_query(addr, bytes, n)` | Queues an ii question: sends bytes as ii_tx does, then reads n bytes (1-16) back, which arrive in event_ii. Returns false when the queue is full. |
+| `event_ii(addr, cmd, answer)` *(event: define it)* | Define this to get the answers to ii_query: the follower's address, the question's command byte, and the answer as a string of its bytes, or nil when the follower didn't answer. lib_ii.lua's ii.event decodes the answers to its getters. |
+| `ii_speed(khz)` | Sets the ii bus speed, 10-400 kHz (100 at start-up, right for Eurorack ribbons; 400 on a short bus). Returns it; ii_speed() only returns it. |
+
 <!-- api:end -->
 
 ## What parterre and achene change in iii
