@@ -873,6 +873,22 @@ export const III_API = [
         group: 'achene',
         kind: 'function',
         device: 'achene',
+        name: 'ach_tools',
+        sig: 'ach_tools()',
+        doc: "The firmware's built-in tools (the hardware test, CV calibration), as {name, first line} pairs: the launcher's tools page."
+    },
+    {
+        group: 'achene',
+        kind: 'function',
+        device: 'achene',
+        name: 'ach_tool',
+        sig: 'ach_tool(name)',
+        doc: 'Runs a built-in tool from the firmware\'s copy, as fs_run_file runs a file: ach_tool("test.lua"), ach_tool("cv_cal.lua"). Tools are never files on the device.'
+    },
+    {
+        group: 'achene',
+        kind: 'function',
+        device: 'achene',
         name: 'ach_read_head',
         sig: 'ach_read_head(name, n)',
         doc: "Returns a file's first n bytes (default 256, at most 1024), stopping at a NUL; nil if there's no such file. Reads a big script's first line without loading it whole."
@@ -982,7 +998,7 @@ export const III_API = [
         device: 'achene',
         name: 'cv_cal',
         sig: 'cv_cal(n, offset, scale)',
-        doc: "Saves CV n's calibration to flash: the output is made from volts × scale + offset (offset under 1 V, scale 0.8-1.25, 1 if left out). cv_cal(n, false) clears it; cv_cal(n) returns offset, scale. scripts/cv_cal.lua measures them."
+        doc: "Saves CV n's calibration to flash: the output is made from volts × scale + offset (offset under 1 V, scale 0.8-1.25, 1 if left out). cv_cal(n, false) clears it; cv_cal(n) returns offset, scale. The cv_cal tool (ach_tool('cv_cal.lua')) measures them."
     },
     {
         group: 'achene cv',

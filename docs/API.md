@@ -260,6 +260,8 @@ Sections: [iii core](#iii-core) · [grid](#grid) · [arc](#arc) · [parterre](#p
 | `ach_home()` | Goes home, as holding E1 + E8 pushed for a second does: all notes off on every channel, LEDs and screen cleared, Lua restarted with lib.lua and init.lua. |
 | `ach_from_home()` | true once after going home (so a launcher can skip its autostart), false after any other start. |
 | `ach_launcher()` | Runs the launcher built into the firmware, from a script or the REPL. |
+| `ach_tools()` | The firmware's built-in tools (the hardware test, CV calibration), as {name, first line} pairs: the launcher's tools page. |
+| `ach_tool(name)` | Runs a built-in tool from the firmware's copy, as fs_run_file runs a file: ach_tool("test.lua"), ach_tool("cv_cal.lua"). Tools are never files on the device. |
 | `ach_read_head(name, n)` | Returns a file's first n bytes (default 256, at most 1024), stopping at a NUL; nil if there's no such file. Reads a big script's first line without loading it whole. |
 | `ach_mirror(on)` | Streams the key LEDs as ^^achled(<rrggbb per key>) when they change and each changed screen page as ^^achscr(<page 0-7>,<256 hex>) (128 column bytes, bit 0 the top row), for greenhouse's achene view. Sends everything once when turned on, and turns itself off when the serial port closes. |
 
@@ -318,7 +320,7 @@ Sections: [iii core](#iii-core) · [grid](#grid) · [arc](#arc) · [parterre](#p
 | `cv(n, volts)` | Sends CV output n (1-8, 9-16 on a second expander) toward volts, -5 to 5 (clamped), at its slew time; calibrated, so 1 V is an octave. Returns where the output is now; cv(n) only returns it. A 1 kHz timer in C does the glide and the writes. An error when n isn't there: run cv_config first. |
 | `cv_slew(n, ms)` | Sets the time a change of CV n takes, 0 (at once, the default) to 60000 ms, in a straight line. Returns it; cv_slew(n) only returns it. |
 | `gate(n, on)` | Sets gate output n high (true, or a number other than 0) or low (false, nil or 0). Returns it as true or false; gate(n) only returns it. A trigger is a gate set high and set low again from a metro or clock coroutine a few ms later. |
-| `cv_cal(n, offset, scale)` | Saves CV n's calibration to flash: the output is made from volts × scale + offset (offset under 1 V, scale 0.8-1.25, 1 if left out). cv_cal(n, false) clears it; cv_cal(n) returns offset, scale. scripts/cv_cal.lua measures them. |
+| `cv_cal(n, offset, scale)` | Saves CV n's calibration to flash: the output is made from volts × scale + offset (offset under 1 V, scale 0.8-1.25, 1 if left out). cv_cal(n, false) clears it; cv_cal(n) returns offset, scale. The cv_cal tool (ach_tool('cv_cal.lua')) measures them. |
 | `cv_config(units, dac)` | Says what is on the CV expander header and saves it to flash: units, the expanders chained there (0, 1 or 2; 8 CVs and 8 gates each), and dac, their DAC family: "ad5676" (AD5672R/AD5676R, the default) or "dac80508" (DAC60508/DAC80508). Returns units, dac; cv_config() only returns them. device_features().cv follows it. |
 
 <!-- api:end -->
