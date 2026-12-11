@@ -4,3 +4,6 @@ node_modules/
 dist/
 # committed on purpose (diii has no build step); some global gitignores skip vendor/
 !vendor/
+
+# PDFs built here to proof (vfmod.com publishes them)
+docs/manual/*.pdf

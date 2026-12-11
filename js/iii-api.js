@@ -4,7 +4,7 @@
 // doesn't cover (fs_*, midi_tx, device_reset, pt_*, gh_*) are described from
 // the firmware. `device` limits an entry to grids, arcs, parterre firmware,
 // firmware with greenhouse's tools, or achene (its controls, key LEDs and screen; from achene's firmware help).
-// docs/API.md's reference is generated from this list (make manual-api): when
+// docs/manual/API.md's reference is generated from this list (make manual-api): when
 // a firmware adds or changes a Lua call, change it here and run that.
 
 /**

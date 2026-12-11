@@ -1,4 +1,4 @@
-// The Lua API reference in docs/API.md, made from the list the editor's
+// The Lua API reference in docs/manual/API.md, made from the list the editor's
 // autocomplete, hover help and offline reference use (js/iii-api.js), so the
 // doc can't drift from greenhouse:
 //
@@ -6,7 +6,7 @@
 //   node tools/manual-api.mjs --check   (make test: fails if API.md is stale)
 //
 // Only the part between "<!-- api:begin -->" and "<!-- api:end -->" is
-// written; the rest of docs/API.md (protocol, versions, differences) is
+// written; the rest of docs/manual/API.md (protocol, versions, differences) is
 // edited by hand.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { III_API } from '../js/iii-api.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const file = path.resolve(here, '../docs/API.md');
+const file = path.resolve(here, '../docs/manual/API.md');
 const BEGIN = '<!-- api:begin -->';
 const END = '<!-- api:end -->';
 
@@ -89,10 +89,10 @@ const next = current.slice(0, a) + generated + current.slice(b + END.length);
 
 if (process.argv.includes('--check')) {
     if (next !== current) {
-        console.error('docs/API.md is out of date with js/iii-api.js: run make manual-api');
+        console.error('docs/manual/API.md is out of date with js/iii-api.js: run make manual-api');
         process.exit(1);
     }
-    console.log(`docs/API.md: up to date (${III_API.length} calls)`);
+    console.log(`docs/manual/API.md: up to date (${III_API.length} calls)`);
 } else {
     fs.writeFileSync(file, next);
     console.log(`${path.relative(process.cwd(), file)}: ${III_API.length} calls`);

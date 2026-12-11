@@ -46,7 +46,7 @@ attached:
   See [docs/VISUAL-EDITOR.md](docs/VISUAL-EDITOR.md), and [docs/ROADMAP.md](docs/ROADMAP.md) for
   what's next.
 
-- **the Lua API**, written down: [docs/API.md](docs/API.md) lists every call a script can make,
+- **the Lua API**, written down: [docs/manual/API.md](docs/manual/API.md) lists every call a script can make,
   iii's own and what parterre and achene add (grid extras, encoders, RGB keys, the OLED, sync,
   MIDI thru), and the serial protocol greenhouse uses with them. The editor's autocomplete
   and the offline **reference** come from the same list; the reference can be pinned beside

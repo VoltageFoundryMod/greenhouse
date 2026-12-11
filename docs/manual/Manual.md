@@ -6,7 +6,7 @@ you can play, and graft, a patch editor that wires blocks into a script
 without code. Nothing to install: open
 [greenhouse.vfmod.com](https://greenhouse.vfmod.com).
 
-![graft, the patch editor: an encoder wired through a value block to a MIDI CC and the screen, a key toggling a note and its LED, and an LFO scaled onto another CC](../../img/patcher.webp)
+![graft, the patch editor: an encoder wired through a value block to a MIDI CC and the screen, a key toggling a note and its LED, and an LFO scaled onto another CC](images/patcher.webp)
 
 <!-- This manual is shared: achene's and parterre's manuals include it (their
 PDFs pull it in), leaving out the other device's parts, which sit between

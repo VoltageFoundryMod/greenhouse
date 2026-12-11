@@ -16,7 +16,7 @@ the core calls.
 | monome grid, arc (stock)  | monome's [iii](https://codeberg.org/tehn/iii), v1.1.3                                                        | `v1.1.2` (v1.1.3 still builds in v1.1.2's `lib.lua`) |
 | parterre                  | iii v1.1.3 + `main`, with parterre's changes (`parterre/third_party/README.md` lists them)                   | `v1.1.3-og3`                                         |
 | achene                    | the same tree as parterre, copied in (`achene/firmware/third_party/`), plus achene's own patches             | `v1.1.3-og3`                                         |
-| virtual grid (greenhouse) | iii's `lib.lua` v1.1.2, unchanged (`vendor/iii-lib.lua`), on Fengari: see [VIRTUAL-GRID.md](VIRTUAL-GRID.md) | `v1.1.2`                                             |
+| virtual grid (greenhouse) | iii's `lib.lua` v1.1.2, unchanged (`vendor/iii-lib.lua`), on Fengari: see [VIRTUAL-GRID.md](https://github.com/VoltageFoundryMod/greenhouse/blob/main/docs/VIRTUAL-GRID.md) | `v1.1.2`                                             |
 
 To see what is connected, type `print(device_id(), device_version(), iii_version)` in the REPL.
 `device_id()` returns `grid`, `arc` or `achene`; parterre answers `grid`, like monome's grids, so
@@ -25,7 +25,7 @@ scripts for grids run on it unchanged.
 ## Writing a script
 
 - **Lua 5.4** (monome's fork of it). The virtual grid runs Lua 5.3, with the differences listed
-  in [VIRTUAL-GRID.md](VIRTUAL-GRID.md).
+  in [VIRTUAL-GRID.md](https://github.com/VoltageFoundryMod/greenhouse/blob/main/docs/VIRTUAL-GRID.md).
 - **Start-up**: the device runs `lib.lua` (iii's library: metro, slew, pset, the helpers), then
   `init.lua`. `first("myscript.lua")` makes `init.lua` run your script at power-up; `first()`
   removes it. `lib.lua` is rewritten when it is missing or older than the firmware's.
@@ -48,7 +48,7 @@ scripts for grids run on it unchanged.
   is not installed on any device; upload it to `require` it.
 - **Lines typed in the REPL** run as you send them, so the REPL takes any call below.
 
-For achene, its [guide for script writers](https://github.com/VoltageFoundryMod/achene/blob/main/docs/API.md) adds a template, recipes, the rules a script must follow and testing on a PC.
+For achene, its [guide for script writers](https://vfmod.com/achene/api/) adds a template, recipes, the rules a script must follow and testing on a PC.
 
 ## Reference
 
@@ -262,7 +262,7 @@ Sections: [iii core](#iii-core) · [grid](#grid) · [arc](#arc) · [parterre](#p
 | `ach_launcher()` | Runs the launcher built into the firmware, from a script or the REPL. |
 | `ach_tools()` | The firmware's built-in tools (the hardware test, CV calibration), as {name, first line} pairs: the launcher's tools page. |
 | `ach_tool(name)` | Runs a built-in tool from the firmware's copy, as fs_run_file runs a file: ach_tool("test.lua"), ach_tool("cv_cal.lua"). Tools are never files on the device. |
-| `ach_read_head(name, n)` | Returns a file's first n bytes (default 256, at most 1024), stopping at a NUL; nil if there's no such file. Reads a big script's first line without loading it whole. |
+| `ach_read_head(name, n)` | Returns a file's first n bytes (default 256, at most 4096), stopping at a NUL; nil if there's no such file. Reads a big script's first line or its VERSION line without loading it whole. |
 | `ach_mirror(on)` | Streams the key LEDs as ^^achled(<rrggbb per key>) when they change and each changed screen page as ^^achscr(<page 0-7>,<256 hex>) (128 column bytes, bit 0 the top row), for greenhouse's achene view. Sends everything once when turned on, and turns itself off when the serial port closes. |
 
 #### achene keys
@@ -424,6 +424,6 @@ A feature shows only when its probe answers, so a stock iii device keeps working
 - When a `gh_*` call or the REPL changes, the virtual grid (`js/virtual-device.js`) changes too.
 - The firmware keeps its own lists: parterre's `README.md` (Lua extras) and `help()` text in
   `firmware/src/main.c`; achene's `help()` text in `firmware/src/main.c`.
-- achene's script writer's guide (`docs/API.md` in achene) takes its reference from this list
+- achene's script writer's guide (`docs/manual/API.md` in achene) takes its reference from this list
   too (`make api` there), and its `make check` compares the list with achene's firmware: after
   changing an achene, core or `gh_*` entry, run `make api` in achene.

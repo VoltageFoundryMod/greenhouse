@@ -73,11 +73,20 @@ runtime changes. `tools/patch-preview.html` runs the drawer without a device. De
   stays hidden otherwise; stock iii devices must keep working.
 - Views talk to the firmware only through the serial protocol: Lua calls in, `^^name(...)`
   lines out. Nothing is shared at build time with the firmware repos, so document every
-  message on both sides: here in `docs/API.md` (its protocol and probe tables).
+  message on both sides: here in `docs/manual/API.md` (its protocol and probe tables).
 
 ## The Lua API reference
 
-`docs/API.md` documents every Lua call on the devices greenhouse supports (stock iii, grid,
+**Docs are published at vfmod.com/greenhouse/.** `docs/manual/` holds what readers get:
+the manual (`Manual.md`), graft's blocks (`Blocks.md`) and the Lua API reference (`API.md`),
+with their pictures in `docs/manual/images/`. VFM-Website's sync turns them into pages and
+builds their PDFs with its shared builder (`tools/docs/pdf.mjs`); `docs/manual/books.mjs` says
+which file becomes which PDF. Nothing here commits a PDF. Link between these files by name
+(`API.md#x`); the site rewrites that to its page. achene's and parterre's printed manuals
+include `Manual.md` (`<!-- include: -->`), so keep its `<!-- if: grid -->` / `<!-- if: achene -->`
+marks around what only one device has.
+
+`docs/manual/API.md` documents every Lua call on the devices greenhouse supports (stock iii, grid,
 arc, parterre's `pt_*`, greenhouse's `gh_*`, achene's), how parterre and achene differ from
 stock iii, and the serial protocol. Its reference section is generated from `js/iii-api.js`
 (the list behind autocomplete, hover help and the offline reference) by `make manual-api`
@@ -86,7 +95,7 @@ while it's stale. When a firmware adds or changes a Lua call, update its entry i
 `js/iii-api.js` from the firmware source (`device_lib[]` and the `help()` text in
 `../parterre/firmware/src/main.c`, `../achene/firmware/src/main.c`; iii's own in
 `../parterre/third_party/iii/vm.c` and `lua/lib.lua`), then run `make manual-api`. The rest
-of the file (versions, differences, protocol, probes) is edited by hand. achene's `docs/API.md`
+of the file (versions, differences, protocol, probes) is edited by hand. achene's `docs/manual/API.md`
 (its script writer's guide) is generated from the same list by `make api` in achene, whose
 `make check` compares it with achene's firmware.
 
