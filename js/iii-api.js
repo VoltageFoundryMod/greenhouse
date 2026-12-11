@@ -891,7 +891,7 @@ export const III_API = [
         device: 'achene',
         name: 'ach_read_head',
         sig: 'ach_read_head(name, n)',
-        doc: "Returns a file's first n bytes (default 256, at most 1024), stopping at a NUL; nil if there's no such file. Reads a big script's first line without loading it whole."
+        doc: "Returns a file's first n bytes (default 256, at most 4096), stopping at a NUL; nil if there's no such file. Reads a big script's first line or its VERSION line without loading it whole."
     },
     {
         group: 'achene sync and thru',
