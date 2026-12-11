@@ -7,6 +7,8 @@
 import { hasExactFiles } from './backup.js';
 import {
     CFG_FIELDS,
+    CLOCK_SENDS,
+    PORTS,
     CHANCE_TOP,
     KINDS,
     LETTERS,
@@ -44,12 +46,12 @@ export const TRELLIS_CFG = 'trellis.cfg';
 const onOff = (/** @type {number} */ v) => (v === 1 ? 'on' : 'off');
 /** setup's pages as the settings dialog groups them: [key, label, as?] (CFG_FIELDS has the ranges) */
 const CFG_GROUPS = [
-    ['clock', [['bpm', 'bpm'], ['src', 'clock'], ['out', 'send clock', onOff], ['bpb', 'beats a bar']]],
+    ['clock', [['bpm', 'bpm'], ['src', 'clock'], ['out', 'send clock', (v) => CLOCK_SENDS[v]], ['bpb', 'beats a bar']]],
     ['sync jacks', [['oppqn', 'out', (v) => `${v} ppq`], ['oms', 'width', (v) => `${v} ms`], ['follow', 'out follows'], ['ippqn', 'in', (v) => `${v} ppq`]]],
     ['MIDI thru', [['tut', 'USB › TRS', onOff], ['ttu', 'TRS › USB', onOff], ['ttt', 'TRS › TRS', onOff], ['tclk', 'clock too', onOff]]],
-    ['arpeggiator', [['arp', 'arp', onOff], ['amode', 'mode'], ['adiv', 'rate'], ['aoct', 'octaves'], ['agate', 'gate', (v) => `${v}%`], ['alatch', 'latch', onOff], ['ach', 'channel']]],
+    ['arpeggiator', [['arp', 'arp', onOff], ['amode', 'mode'], ['adiv', 'rate'], ['aoct', 'octaves'], ['agate', 'gate', (v) => `${v}%`], ['alatch', 'latch', onOff], ['ach', 'channel'], ['aport', 'port']]],
     ['the keys (notes coming in)', [['split', 'split', (v) => (v < 0 ? 'off' : noteName(v))], ['klo', 'low (all, no split)'], ['khi', 'high'], ['kroot', 'follow root', noteName]]],
-    ['screensaver', [['saver', 'after', (v) => (v === 0 ? 'off' : `${v} min`)]]]
+    ['screensaver, stop, listen', [['saver', 'screensaver', (v) => (v === 0 ? 'off' : `${v} min`)], ['stopped', 'stopped, LFOs', (v) => (v === 'hold' ? 'wait' : 'go on')], ['listen', 'notes, CCs from']]]
 ]; // prettier-ignore
 
 // what trellis_reload(n) said after a save, for the console
@@ -689,6 +691,15 @@ export const trellisUiMethods = {
             this.trellisChanged();
             this.renderTrellis();
         });
+        // where the bank sends, its slots or its track: kept with its track,
+        // made for it as trellis does when the port leaves "all"
+        const port = field({ label: 'port', list: PORTS }, p.tracks[b]?.port ?? 'all', (v) => {
+            p.tracks[b] ??= newTrack(b);
+            p.tracks[b].port = v;
+            this.trellisChanged();
+            this.renderTrellis();
+        });
+        port.title = 'where the bank sends: USB and TRS, or one of them';
         const clip = this.trellisClip;
         const copyBank = button('copy bank', 'its name, its eight slots and its track', () => {
             this.trellisClip = {
@@ -717,6 +728,7 @@ export const trellisUiMethods = {
             el('div', 'tp-bank-head', [
                 el('label', 'tp-field tp-name-field', [el('span', '', `bank ${LETTERS[b - 1]}`), name]),
                 type,
+                port,
                 el('div', 'repl-actions-spacer'),
                 copyBank,
                 pasteBank

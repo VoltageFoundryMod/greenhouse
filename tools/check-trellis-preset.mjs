@@ -32,7 +32,7 @@ const check = (/** @type {string} */ name, /** @type {boolean} */ ok, /** @type 
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : ` -> ${info}`}`);
 };
 
-// a preset trellis 1.7.0 saved: tracks, patterns, scenes, song, assign
+// a preset trellis 1.7.0 saved (and 1.22.0 again, with the tracks' ports): tracks, patterns, scenes, song, assign
 const fixture = fs.readFileSync(path.join(here, 'trellis-preset-fixture.lua'), 'utf8');
 const p = parsePreset(fixture);
 const back = serializePreset(p);
@@ -123,11 +123,15 @@ check(
     parsePreset('return {slots = {{"cc", 1, 99}}}').slots[0].kvel === defaultSlot(1, 1).kvel
 );
 
-// trellis.cfg, as trellis wrote it in the simulator (trellis 1.14.0)
+// trellis.cfg, as trellis wrote it in the simulator (trellis 1.22.0)
 const cfgText = fs.readFileSync(path.join(here, 'trellis-cfg-fixture.cfg'), 'utf8');
 const cfg = parseCfg(cfgText);
 check('trellis.cfg comes back byte for byte', serializeCfg(cfg) === cfgText, serializeCfg(cfg));
 check('its split and keys', cfg.split === 60 && cfg.klo === 'follow' && cfg.khi === 'ch 2' && cfg.preset === null);
+check(
+    'its ports: the clock from and to USB, the arp to TRS, listening to USB',
+    cfg.src === 'usb' && cfg.out === 2 && cfg.aport === 'trs' && cfg.listen === 'usb' && cfg.stopped === 'hold'
+);
 const old = parseCfg('{preset = 2, bpm = 500, src = "int", ain = 0, saver = 7}');
 check(
     'an older one: defaults, ranges, its arp in off sends notes nowhere',

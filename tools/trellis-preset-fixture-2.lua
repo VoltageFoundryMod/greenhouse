@@ -14,7 +14,7 @@
 -- pattern playing; pats: its others (length and edited lanes). version: the trellis
 -- that wrote it, for a later one to read an older format by
 return {
-version = "1.17.0",
+version = "1.22.0",
 names = {"", "", "", "", "", "", "", ""},
 slots = {
 -- bank A

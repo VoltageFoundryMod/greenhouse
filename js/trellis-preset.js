@@ -174,7 +174,9 @@ export const SCALE_NAMES = [
 ];
 /** the saved settings, in the file's order (Q.FIELDS) */
 export const TRACK_FIELDS = ['kind', 'ch', 'len', 'div', 'tr', 'scale', 'root', 'swing', 'rch', 'rdens', 'rrange',
-    'mute', 'lvl', 'rwhat', 'rleap', 'rmode', 'pat', 'kf', 'to']; // prettier-ignore
+    'mute', 'lvl', 'rwhat', 'rleap', 'rmode', 'pat', 'kf', 'to', 'port']; // prettier-ignore
+/** where a bank sends (trellis's P.PORTS): every port, or USB or TRS alone */
+export const PORTS = ['all', 'usb', 'trs'];
 /** the lanes, a byte a step (Q.LANES) */
 export const LANES = ['on', 'note', 'vel', 'gate', 'prob', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8',
     'q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8']; // prettier-ignore
@@ -199,6 +201,10 @@ export const WIDTHS = [1, 2, 5, 10, 15, 20, 30, 50, 100];
 export const FOLLOWS = ['auto', 'received', 'sent', 'off'];
 export const ARP_MODES = ['up', 'down', 'up-dn', 'rand', 'order'];
 export const SAVERS = [0, 1, 2, 5, 10, 30];
+/** the clock: internal, or followed from any port or one (trellis's P.SRCS) */
+export const CLOCK_SRCS = ['int', 'ext', 'usb', 'trs', 'sync'];
+/** where the clock is sent, by out's number (P.SENDS) */
+export const CLOCK_SENDS = ['off', 'all', 'usb', 'trs'];
 
 /**
  * trellis.cfg's settings in write_cfg's order, each with its default and
@@ -207,13 +213,13 @@ export const SAVERS = [0, 1, 2, 5, 10, 30];
  * @type {[string, string | number, ...any[]][]}
  */
 export const CFG_FIELDS = [
-    ['bpm', 120, 40, 300], ['src', 'int', ['int', 'ext']], ['out', 1, 0, 1], ['bpb', 4, 2, 12],
+    ['bpm', 120, 40, 300], ['src', 'int', CLOCK_SRCS], ['out', 1, 0, 3], ['bpb', 4, 2, 12],
     ['oppqn', 2, SYNC_PPQN], ['oms', 15, WIDTHS], ['follow', 'auto', FOLLOWS], ['ippqn', 2, SYNC_PPQN],
     ['tut', 0, 0, 1], ['ttu', 0, 0, 1], ['ttt', 0, 0, 1], ['tclk', 0, 0, 1],
     ['arp', 0, 0, 1], ['amode', 'up', ARP_MODES], ['adiv', '1/16', STEP_DIVS], ['aoct', 1, 1, 4],
-    ['agate', 50, 5, 100], ['alatch', 0, 0, 1], ['ach', 1, 1, 16],
+    ['agate', 50, 5, 100], ['alatch', 0, 0, 1], ['ach', 1, 1, 16], ['aport', 'all', PORTS],
     ['split', -1, -1, 127], ['klo', 'arp', KDESTS], ['khi', 'arp', KDESTS], ['kroot', 60, 0, 127],
-    ['saver', 5, SAVERS]
+    ['saver', 5, SAVERS], ['stopped', 'run', ['run', 'hold']], ['listen', 'any', ['any', 'usb', 'trs']]
 ]; // prettier-ignore
 
 /** trellis.cfg's text as settings; what's missing or out of range takes trellis's default */
@@ -296,7 +302,7 @@ export function newTrack(/** @type {number} */ b) {
     const t = {
         kind: 'slots', ch: b, len: 16, div: '1/16', tr: 0, scale: 'chrom', root: 0, swing: 50, rch: 100,
         rdens: 50, rrange: 12, mute: 0, lvl: 100, rwhat: 'steps', rleap: 0, rmode: 'dub', pat: 1, kf: 0, to: 'out',
-        lanes: {}, pats: {}, kit: {}
+        port: 'all', lanes: {}, pats: {}, kit: {}
     }; // prettier-ignore
     for (const k of KIT) t.kit[k] = Uint8Array.from(KIT_DEF[k]);
     return t;
@@ -360,8 +366,9 @@ export function switchPattern(/** @type {Track} */ t, /** @type {number} */ n) {
 
 /** an empty preset, as trellis's init (shift + K2 on the presets page) */
 /** the trellis whose preset format this file writes (1.14.0 added a track's kf, 1.16.0 its
- * banks (2-9) and a track's to, 1.17.0 a slot's lo, hi, key glide and key ext CC) */
-export const FORMAT_VERSION = '1.17.0';
+ * banks (2-9) and a track's to, 1.17.0 a slot's lo, hi, key glide and key ext CC, 1.22.0 a
+ * track's port) */
+export const FORMAT_VERSION = '1.22.0';
 
 export function emptyPreset() {
     /** @type {Preset} */
@@ -601,6 +608,7 @@ function readTrack(/** @type {number} */ b, /** @type {any} */ x) {
     if (t.rmode !== 'repl') t.rmode = 'dub';
     t.kf = clamp(t.kf, 0, 9);
     if (t.to !== 'arp') t.to = 'out';
+    if (!PORTS.includes(t.port)) t.port = 'all';
     t.ch = clamp(t.ch, 1, 16);
     t.len = clamp(t.len, 1, MAX_STEPS);
     t.tr = clamp(t.tr, -48, 48);
