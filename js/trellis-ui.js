@@ -20,6 +20,7 @@ import {
     SCALE_NAMES,
     SCENES,
     SLOT_FIELDS,
+    setMod,
     SONG_MAX,
     STEP_DIVS,
     chanceName,
@@ -788,7 +789,8 @@ export const trellisUiMethods = {
                 el('div', 'tp-slot-head', [el('span', 'tp-slot-id', `E${i + 4} · K${i + 4}`), name, copy, paste])
             );
             const change = (/** @type {string} */ id) => (/** @type {any} */ v) => {
-                s[id] = v;
+                if (id === 'mod') setMod(s, v);
+                else s[id] = v;
                 if (id === 'ktype') {
                     const modes = keyModes(v);
                     if (modes && !modes.includes(s.kmode)) s.kmode = modes[0];

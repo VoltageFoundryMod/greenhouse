@@ -22,6 +22,7 @@ import {
     serializeCfg,
     serializePreset,
     setLane,
+    setMod,
     switchPattern
 } from '../js/trellis-preset.js';
 
@@ -114,6 +115,20 @@ check(
     'before 1.17.0: lo 0, hi 100, no glide, no ext cc',
     oldSlot.mlo === 0 && oldSlot.mhi === 100 && oldSlot.kglide === 0 && oldSlot.kxc === -1
 );
+
+// mod takes the key and gives it back (trellis 1.26.0), the old type saved meanwhile
+const ms = defaultSlot(1, 1);
+Object.assign(ms, { ktype: 'note', kmode: 'tog' });
+setMod(ms, 'lfo');
+const ms2 = parsePreset(serializePreset({ ...emptyPreset(), slots: [ms] })).slots[0];
+check('mod on: a mod key, its note kept', ms2.ktype === 'mod' && ms2.kpt === 'note' && ms2.kpm === 'tog');
+setMod(ms2, 'off');
+check('mod off: a toggled note key again', ms2.ktype === 'note' && ms2.kmode === 'tog' && ms2.kpt === 'cc');
+const own = defaultSlot(1, 1);
+setMod(own, 'motion');
+own.ktype = 'prog';
+setMod(own, 'off');
+check('a type given meanwhile is kept', own.ktype === 'prog' && own.mod === 'off');
 
 // Lua literal details
 const v = parseLuaValue('return {1, 2.5, -3, "a\\"b\\\\c\\n", x = true, ["y z"] = {}, [3] = nil} -- end');

@@ -140,8 +140,31 @@ export const SLOT_FIELDS = [
         hi: 127,
         when: (s) => s.ktype !== 'off',
         as: (v) => (v < 0 ? 'off' : String(v))
-    }
+    },
+    // trellis 1.26.0: the key's type and mode from before `mod` took it
+    { id: 'kpt', label: 'key type before mod', group: 'state' },
+    { id: 'kpm', label: 'key mode before mod', group: 'state' }
 ];
+
+/**
+ * set a slot's mod as trellis's edit page does: the key becomes its mod
+ * key, its type and mode kept in kpt / kpm, and given back when mod goes
+ * off (unless the key was given a type of its own meanwhile)
+ */
+export function setMod(/** @type {Slot} */ s, /** @type {string} */ v) {
+    if (v === s.mod) return;
+    s.mod = v;
+    if (v !== 'off') {
+        if (s.ktype !== 'mod') Object.assign(s, { kpt: s.ktype, kpm: s.kmode, ktype: 'mod' });
+        return;
+    }
+    if (s.ktype === 'mod') {
+        s.ktype = s.kpt;
+        const modes = keyModes(s.ktype);
+        s.kmode = !modes || modes.includes(s.kpm) ? s.kpm : modes[0];
+    }
+    Object.assign(s, { kpt: 'cc', kpm: 'mom' });
+}
 
 /** slot i (1-8) of bank b (1-8) as trellis starts it (default_slot and SLOT_MT) */
 export function defaultSlot(/** @type {number} */ b, /** @type {number} */ i) {
@@ -152,7 +175,7 @@ export function defaultSlot(/** @type {number} */ b, /** @type {number} */ i) {
         lwave: 'sine', lrate: 0.5, lsync: 0, ldiv: '1bar', ldepth: 50, lpolar: 'both', lrun: 1,
         mplay: 'loop', mauto: 1, mdata: '',
         extcc: -1, pc2: 0, pn2: 0, pc3: 0, pn3: 0, kbpm: 120, kby: 1, chord: 'none', kto: 'out',
-        mlo: 0, mhi: 100, kglide: 0, kxc: -1
+        mlo: 0, mhi: 100, kglide: 0, kxc: -1, kpt: 'cc', kpm: 'mom'
     }); // prettier-ignore
 }
 
@@ -690,7 +713,8 @@ const HEADER = [
     '-- play, autoplay, samples (hex, 25 a second); ext CC; program 2 and 3',
     '-- (channel, number); bpm key\'s tempo and step; a note key\'s chord and',
     '-- where it goes (out, arp); the LFO\'s and motion\'s lo and hi (%);',
-    '-- a cc key\'s glide (s) and a key\'s ext CC. tracks: the banks\'',
+    '-- a cc key\'s glide (s); a key\'s ext CC; its type and mode from before',
+    '-- mod. tracks: the banks\'',
     '-- sequencer settings; their steps\' on, note, velocity and gate (in',
     '-- eighths of a step), hex, a byte a step. assign: the performance',
     '-- page\'s eight picked slots (1-64, 0 for none). scenes: each bank\'s',
