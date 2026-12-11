@@ -179,6 +179,22 @@ as on the panel:
 to your OLED module (white, blue, yellow or green), and **full screen**
 shows the panel alone, for playing (Esc to leave).
 
+### Images for the screen
+
+**bitmap** turns an image into the code a script draws it with
+(`screen_bitmap`). Open, drop or paste a picture, an icon or a logo; it's
+fitted to the screen, and a threshold (or **dither**, for photos and
+shades) decides which pixels light. A picture with a transparent background
+lights its shape. Click or drag on the large pixels to touch it up, or
+start from **blank** and draw. **from code…** reads an image back from a
+script's `screen_bitmap` line, or from the C arrays Adafruit GFX's image
+converters make, to edit it.
+
+Set where it goes on the screen (x, y, or **centre**) and a name, then
+**insert in script** puts the code at the cursor in the open file, **copy**
+copies it, and **show on achene** draws it on achene now to see it there.
+The same tool works without achene at `bitmap.html` on greenhouse's site.
+
 ### trellis presets
 
 trellis's presets can be edited here too, with the whole preset in front of

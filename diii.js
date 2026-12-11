@@ -219,6 +219,7 @@ class diiiApp {
             acheneStatus: document.getElementById('acheneStatus'),
             acheneReleaseBtn: document.getElementById('acheneReleaseBtn'),
             acheneHelpBtn: document.getElementById('acheneHelpBtn'),
+            acheneBitmapBtn: document.getElementById('acheneBitmapBtn'),
             acheneTint: document.getElementById('acheneTint'),
             acheneFullscreenBtn: document.getElementById('acheneFullscreenBtn'),
             acheneBody: document.getElementById('acheneBody'),
@@ -345,6 +346,7 @@ class diiiApp {
         on(this.elements.welcomeReferenceBtn, 'click', () => this.openReference());
         on(this.elements.acheneReleaseBtn, 'click', () => this.releaseAllAcheneKeys());
         on(this.elements.acheneHelpBtn, 'click', () => this.achenePanel?.toggleHelp());
+        on(this.elements.acheneBitmapBtn, 'click', () => this.openBitmapTool());
         on(this.elements.acheneTint, 'change', (e) => this.setAcheneTint(e.target.value));
         on(this.elements.acheneFullscreenBtn, 'click', () => this.toggleAcheneFullscreen());
         on(window, 'pointerup', (e) => this.handleGridPointerUp(e));

@@ -1,5 +1,5 @@
 // Bump CACHE when the list below changes; old caches are deleted on activate.
-const CACHE = 'greenhouse-v41';
+const CACHE = 'greenhouse-v42';
 
 // Relative to this file, so the app works from any path (e.g. GitHub Pages
 // project sites), not only from the site root.
@@ -7,12 +7,14 @@ const APP_SHELL_FILES = [
     './',
     './index.html',
     './reference.html',
+    './bitmap.html',
     './style.css',
     './refresh.css',
     './achene.css',
     './welcome.css',
     './patch.css',
     './trellis.css',
+    './bitmap.css',
     './lua/blocks.lua',
     './lua/blocks_achene.lua',
     './lua/blocks_grid.lua',
@@ -29,6 +31,8 @@ const APP_SHELL_FILES = [
     './js/achene-panel.js',
     './js/app-update.js',
     './js/backup.js',
+    './js/bitmap.js',
+    './js/bitmap-tool.js',
     './js/backup-ui.js',
     './js/completions.js',
     './js/connection.js',

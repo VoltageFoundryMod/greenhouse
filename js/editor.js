@@ -197,6 +197,23 @@ export class ScriptEditor {
     }
 
     /**
+     * Puts `text` at the cursor, over the selection; false with no file open.
+     * @param {string} text
+     */
+    insertAtCursor(text) {
+        if (!this.editor) return false;
+        const textarea = this.editor.textarea;
+        const a = textarea.selectionStart;
+        const b = textarea.selectionEnd;
+        const value = this.text;
+        this.editor.setOptions({ value: value.slice(0, a) + text + value.slice(b) });
+        textarea.focus();
+        textarea.setSelectionRange(a + text.length, a + text.length);
+        this.notifyIfChanged();
+        return true;
+    }
+
+    /**
      * Selects line `line` (1-based) and scrolls it into view.
      * @param {number} line
      */

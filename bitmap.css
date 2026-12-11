@@ -1,0 +1,154 @@
+/* the bitmap tool (js/bitmap-tool.js): in a modal from the achene drawer, or bitmap.html */
+
+.bm-modal .modal-content {
+    width: min(900px, 100%);
+}
+
+.bm-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.bm-head h2 {
+    margin: 0;
+    flex: 1;
+}
+
+.bm-head a {
+    color: var(--neutral-medium);
+    font-size: 0.85rem;
+}
+
+.bm-tool [hidden] {
+    display: none !important;
+}
+
+.bm-field input[type='number'],
+.bm-field input:not([type]) {
+    background: var(--bg-default);
+    color: var(--neutral-heavy);
+    border: 1px solid var(--neutral-trim);
+    border-radius: 4px;
+    padding: 2px 6px;
+}
+
+.bm-field input[type='range'] {
+    accent-color: var(--accent);
+}
+
+.bm-field input[type='checkbox'] {
+    accent-color: var(--accent);
+}
+
+.bm-tool {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    outline: none;
+    border-radius: 8px;
+}
+
+.bm-tool.bm-dragging {
+    box-shadow: 0 0 0 2px var(--accent, #6aa9ff);
+}
+
+.bm-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.bm-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--neutral-medium);
+    font-size: 0.85rem;
+}
+
+.bm-field input[type='number'] {
+    width: 4.5em;
+}
+
+.bm-field input:not([type]),
+.bm-field input[type='text'] {
+    width: 12em;
+}
+
+.bm-field.bm-off {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.bm-hint {
+    color: var(--neutral-medium);
+    font-size: 0.8rem;
+}
+
+.bm-status {
+    margin-left: auto;
+}
+
+.bm-codebox {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+}
+
+.bm-code {
+    width: 100%;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.8rem;
+    background: var(--bg-base, #111);
+    color: inherit;
+    border: 1px solid var(--neutral-trim);
+    border-radius: 6px;
+    padding: 6px;
+    resize: vertical;
+}
+
+.bm-views {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.bm-canvas {
+    cursor: crosshair;
+    touch-action: none;
+    border: 1px solid var(--neutral-trim);
+    image-rendering: pixelated;
+    max-width: 100%;
+}
+
+.bm-screenwrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.bm-screen {
+    border: 6px solid #1a1d22;
+    border-radius: 4px;
+    image-rendering: pixelated;
+}
+
+.bm-out {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* bitmap.html: the tool alone */
+.bitmap-page {
+    padding: 16px;
+}
+
+.bitmap-page .bm-page {
+    max-width: 900px;
+    margin: 0 auto;
+}

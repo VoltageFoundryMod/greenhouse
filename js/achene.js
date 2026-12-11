@@ -12,6 +12,7 @@
 
 import { AchenePanel } from './achene-panel.js';
 import { ACHENE_LAYOUT } from './achene-layout.js';
+import { BitmapTool } from './bitmap-tool.js';
 
 const DRAWER_KEY = 'webdiii.acheneDrawer';
 const TINT_KEY = 'webdiii.acheneTint';
@@ -143,6 +144,52 @@ export const acheneMethods = {
     },
 
     /** @param {string} command */
+    /** The bitmap tool in a modal: an image to screen_bitmap code (js/bitmap-tool.js). */
+    openBitmapTool() {
+        if (!this.bitmapModal) {
+            const modal = document.createElement('div');
+            modal.className = 'modal bm-modal';
+            modal.setAttribute('role', 'dialog');
+            modal.setAttribute('aria-modal', 'true');
+            modal.setAttribute('aria-label', 'bitmap');
+            const content = document.createElement('div');
+            content.className = 'modal-content';
+            const head = document.createElement('div');
+            head.className = 'bm-head';
+            const title = document.createElement('h2');
+            title.textContent = 'bitmap for screen_bitmap';
+            const close = document.createElement('button');
+            close.type = 'button';
+            close.className = 'repl-action-btn';
+            close.textContent = 'close';
+            const hide = () => {
+                modal.style.display = 'none';
+            };
+            close.addEventListener('click', hide);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) hide();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modal.style.display === 'flex') hide();
+            });
+            head.append(title, close);
+            content.append(head);
+            modal.append(content);
+            document.body.append(modal);
+            this.bitmapTool = new BitmapTool(content, {
+                insert: (code) => Boolean(this.scriptEditor?.name && this.scriptEditor.insertAtCursor(code)),
+                canShow: () => this.iiiDevice.isConnected && this.acheneSupported && !this.uploadInProgress,
+                show: async (lines) => {
+                    for (const line of lines) await this.executeLua(line);
+                },
+                close: hide
+            });
+            this.bitmapModal = modal;
+        }
+        this.bitmapModal.style.display = 'flex';
+        this.bitmapTool.focus();
+    },
+
     sendAchene(command) {
         // anything sent during an upload would end up inside the file
         if (!this.iiiDevice.isConnected || this.uploadInProgress || !this.acheneSupported) return;

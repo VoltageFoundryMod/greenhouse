@@ -64,6 +64,7 @@ test: format-check check
 	$(NODE) tools/check-runtime.mjs
 	$(NODE) tools/check-virtual.mjs
 	$(NODE) tools/check-trellis-preset.mjs
+	$(NODE) tools/check-bitmap.mjs
 	$(NODE) tools/manual-api.mjs --check
 
 vendor: node_modules

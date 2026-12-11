@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- The bitmap tool on its own, no device needed: an image (or code) to the
+         screen_bitmap(...) code achene's scripts draw it with. In greenhouse it
+         opens from the achene drawer's "bitmap" button. js/bitmap-tool.js. -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101010">
+    <title>bitmap · greenhouse</title>
+    <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="refresh.css">
+    <link rel="stylesheet" href="bitmap.css">
+</head>
+
+<body class="bitmap-page">
+    <div class="bm-page modal-content">
+        <div class="bm-head">
+            <h2>bitmap for achene's screen_bitmap</h2>
+            <a href="./" title="greenhouse">greenhouse ↗</a>
+        </div>
+        <p>Open, drop or paste an image (or paste code to edit an existing one), set its size, then copy the code
+            into your script. Click or drag on the pixels to touch them up, or start from blank and draw.</p>
+        <div id="bitmapHost"></div>
+    </div>
+    <script type="module">
+        import { BitmapTool } from './js/bitmap-tool.js';
+        new BitmapTool(document.getElementById('bitmapHost')).focus();
+    </script>
+</body>
+
+</html>

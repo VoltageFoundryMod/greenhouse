@@ -109,6 +109,14 @@ reproduces trellis's `save_preset()` byte for byte. Its field lists, ranges and 
 (a modal, made in JS; "edit preset" in a preset's file menu), `trellis.css` its look, and
 `tools/trellis-preview.html` runs it on the fixture without a device.
 
+## The bitmap tool
+
+`js/bitmap-tool.js` turns an image (or code) into achene's `screen_bitmap(...)` code, with a pixel
+editor; `js/bitmap.js` is its logic (packing as the firmware reads it, MSB first, rows padded),
+checked by `tools/check-bitmap.mjs` in `make test`. It opens in a modal from the achene drawer
+(**bitmap**, `openBitmapTool` in `js/achene.js`) and on its own in `bitmap.html`. "show on achene"
+sends the image in lines under iii's 512-character limit (`deviceLines`).
+
 ## The virtual grid
 
 `js/virtual-device.js`: a 16×8 grid in the page (**device ▾ → virtual grid**), for trying
