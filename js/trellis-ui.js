@@ -973,7 +973,8 @@ export const trellisUiMethods = {
             ['note', 'note', 0, 127],
             ['vel', 'velocity', 1, 127],
             ['gate', 'gate (1/8s)', 1, MAX_STEPS],
-            ['prob', 'chance', 0, CHANCE_TOP]
+            ['prob', 'chance', 0, CHANCE_TOP],
+            ['ratch', 'ratchet (hits)', 1, 8]
         ])) {
             const tr = row(label);
             if (lane === 'note') {
@@ -1040,7 +1041,8 @@ export const trellisUiMethods = {
         }
         for (const [lane, label, lo, hi] of /** @type {const} */ ([
             [`d${picked}`, `lane ${picked} vel`, 1, 127],
-            [`q${picked}`, `lane ${picked} chance`, 0, CHANCE_TOP]
+            [`q${picked}`, `lane ${picked} chance`, 0, CHANCE_TOP],
+            [`r${picked}`, `lane ${picked} ratchet`, 1, 8]
         ])) {
             const tr = el('tr', 'tp-lane-values', [el('th', '', label)]);
             for (let k = first; k <= last; k++) {

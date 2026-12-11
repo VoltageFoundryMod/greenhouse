@@ -179,9 +179,14 @@ export const TRACK_FIELDS = ['kind', 'ch', 'len', 'div', 'tr', 'scale', 'root', 
 export const PORTS = ['all', 'usb', 'trs'];
 /** the lanes, a byte a step (Q.LANES) */
 export const LANES = ['on', 'note', 'vel', 'gate', 'prob', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8',
-    'q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8']; // prettier-ignore
+    'q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8',
+    'ratch', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8']; // prettier-ignore
 /** a lane's every step as it starts (Q.FILL; 100 for the others) */
-const FILL = /** @type {Record<string, number>} */ ({ on: 0, note: 60, vel: 100, gate: 4 });
+const FILL = /** @type {Record<string, number>} */ ({
+    on: 0, note: 60, vel: 100, gate: 4,
+    // ratchets (trellis 1.25.0): the hits a step plays, 1-8
+    ratch: 1, r1: 1, r2: 1, r3: 1, r4: 1, r5: 1, r6: 1, r7: 1, r8: 1
+}); // prettier-ignore
 /** the kit: a byte a lane (note, channel; Euclidean hits and rotate) */
 export const KIT = ['dn', 'dc', 'eh', 'er'];
 const KIT_DEF = /** @type {Record<string, number[]>} */ ({
