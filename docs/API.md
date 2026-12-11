@@ -311,6 +311,16 @@ Sections: [iii core](#iii-core) · [grid](#grid) · [arc](#arc) · [parterre](#p
 | `event_ii(addr, cmd, answer)` *(event: define it)* | Define this to get the answers to ii_query: the follower's address, the question's command byte, and the answer as a string of its bytes, or nil when the follower didn't answer. lib_ii.lua's ii.event decodes the answers to its getters. |
 | `ii_speed(khz)` | Sets the ii bus speed, 10-400 kHz (100 at start-up, right for Eurorack ribbons; 400 on a short bus). Returns it; ii_speed() only returns it. |
 
+#### achene cv
+
+| call | what it does |
+| --- | --- |
+| `cv(n, volts)` | Sends CV output n (1-8, 9-16 on a second expander) toward volts, -5 to 5 (clamped), at its slew time; calibrated, so 1 V is an octave. Returns where the output is now; cv(n) only returns it. A 1 kHz timer in C does the glide and the writes. An error when n isn't there: run cv_config first. |
+| `cv_slew(n, ms)` | Sets the time a change of CV n takes, 0 (at once, the default) to 60000 ms, in a straight line. Returns it; cv_slew(n) only returns it. |
+| `gate(n, on)` | Sets gate output n high (true, or a number other than 0) or low (false, nil or 0). Returns it as true or false; gate(n) only returns it. A trigger is a gate set high and set low again from a metro or clock coroutine a few ms later. |
+| `cv_cal(n, offset, scale)` | Saves CV n's calibration to flash: the output is made from volts × scale + offset (offset under 1 V, scale 0.8-1.25, 1 if left out). cv_cal(n, false) clears it; cv_cal(n) returns offset, scale. scripts/cv_cal.lua measures them. |
+| `cv_config(units, dac)` | Says what is on the CV expander header and saves it to flash: units, the expanders chained there (0, 1 or 2; 8 CVs and 8 gates each), and dac, their DAC family: "ad5676" (AD5672R/AD5676R, the default) or "dac80508" (DAC60508/DAC80508). Returns units, dac; cv_config() only returns them. device_features().cv follows it. |
+
 <!-- api:end -->
 
 ## What parterre and achene change in iii
