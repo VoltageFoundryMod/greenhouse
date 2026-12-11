@@ -88,7 +88,7 @@ const TRACK_SETTINGS = [
     { id: 'to', label: 'notes to', list: ['out', 'arp'], when: (t) => t.kind === 'melodic' },
     { id: 'lvl', label: 'level', lo: 0, hi: 100, as: (v) => `${v}%` },
     { id: 'mute', label: 'muted', lo: 0, hi: 1, as: (v) => (v === 1 ? 'yes' : 'no') },
-    { id: 'rmode', label: 'rec', list: ['dub', 'repl'] },
+    { id: 'rmode', label: 'rec', list: ['dub', 'repl', 'punch'] },
     { id: 'rwhat', label: 'randomise', opts: (t) => (t.kind === 'drums' ? RANDOM_WHAT.drums : RANDOM_WHAT.melodic) },
     { id: 'rch', label: 'chance', lo: 0, hi: 100, as: (v) => `${v}%` },
     { id: 'rdens', label: 'density', lo: 0, hi: 100, as: (v) => `${v}%` },
@@ -1130,20 +1130,17 @@ export const trellisUiMethods = {
     renderTrellisPerform(main) {
         const p = this.trellis.preset;
         const redraw = () => this.renderTrellis();
-        const tracks = range(1, NB).filter((b) => p.tracks[b] && p.tracks[b].kind !== 'slots');
+        const isTrack = (b) => p.tracks[b] && p.tracks[b].kind !== 'slots';
 
-        // scenes: each track's pattern and mute
+        // scenes: each track's pattern, and every bank's mute (trellis 1.24.0:
+        // a slots bank mutes too, its LFOs and motions quiet)
         const scenes = el('div', 'tp-group', [el('div', 'tp-group-title', 'scenes (the performance page, K2 once)')]);
-        if (!tracks.length)
-            scenes.append(
-                el('p', 'tp-note', 'Scenes hold the tracks’ patterns and mutes: this preset has no tracks yet.')
-            );
-        else {
+        {
             const table = el('table', 'tp-scenes');
             table.append(
                 el('tr', '', [
                     el('th', '', ''),
-                    ...tracks.map((b) => el('th', '', `${LETTERS[b - 1]} ${p.names[b - 1]}`))
+                    ...range(1, NB).map((b) => el('th', '', `${LETTERS[b - 1]} ${p.names[b - 1]}`))
                 ])
             );
             // the first eight, and one empty row past the highest stored, so
@@ -1171,17 +1168,19 @@ export const trellisUiMethods = {
                 const tr = el('tr', '', [
                     el('th', '', [el('label', 'tp-scene-id', [stored, document.createTextNode(` S${k}`)])])
                 ]);
-                for (const b of tracks) {
+                for (const b of range(1, NB)) {
                     const td = el('td');
                     if (sc) {
-                        const pat = field(
-                            { label: '', lo: 0, hi: NP, as: (v) => (v === 0 ? '–' : `P${v}`) },
-                            sc.pat[b - 1],
-                            (v) => {
-                                sc.pat[b - 1] = v;
-                                this.trellisChanged();
-                            }
-                        );
+                        const pat = !isTrack(b)
+                            ? el('span', 'tp-note', 'slots')
+                            : field(
+                                  { label: '', lo: 0, hi: NP, as: (v) => (v === 0 ? '–' : `P${v}`) },
+                                  sc.pat[b - 1],
+                                  (v) => {
+                                      sc.pat[b - 1] = v;
+                                      this.trellisChanged();
+                                  }
+                              );
                         const mute = el('input');
                         mute.type = 'checkbox';
                         mute.checked = sc.mute[b - 1] === 1;

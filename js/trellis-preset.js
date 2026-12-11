@@ -605,7 +605,7 @@ function readTrack(/** @type {number} */ b, /** @type {any} */ x) {
     t.rrange = clamp(t.rrange, 1, 48);
     t.rleap = clamp(t.rleap, 0, 12);
     if (!RANDOM_WHAT.melodic.includes(t.rwhat)) t.rwhat = 'steps';
-    if (t.rmode !== 'repl') t.rmode = 'dub';
+    if (t.rmode !== 'repl' && t.rmode !== 'punch') t.rmode = 'dub';
     t.kf = clamp(t.kf, 0, 9);
     if (t.to !== 'arp') t.to = 'out';
     if (!PORTS.includes(t.port)) t.port = 'all';
