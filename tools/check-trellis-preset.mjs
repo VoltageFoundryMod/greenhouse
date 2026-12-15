@@ -138,7 +138,8 @@ check(
     parsePreset('return {slots = {{"cc", 1, 99}}}').slots[0].kvel === defaultSlot(1, 1).kvel
 );
 
-// trellis.cfg, as trellis wrote it in the simulator (trellis 1.22.0)
+// trellis.cfg, as trellis wrote it in the simulator (trellis 1.22.0; accel
+// from 1.27.0)
 const cfgText = fs.readFileSync(path.join(here, 'trellis-cfg-fixture.cfg'), 'utf8');
 const cfg = parseCfg(cfgText);
 check('trellis.cfg comes back byte for byte', serializeCfg(cfg) === cfgText, serializeCfg(cfg));
@@ -147,10 +148,11 @@ check(
     'its ports: the clock from and to USB, the arp to TRS, listening to USB',
     cfg.src === 'usb' && cfg.out === 2 && cfg.aport === 'trs' && cfg.listen === 'usb' && cfg.stopped === 'hold'
 );
+check('encoder acceleration off', cfg.accel === 0);
 const old = parseCfg('{preset = 2, bpm = 500, src = "int", ain = 0, saver = 7}');
 check(
     'an older one: defaults, ranges, its arp in off sends notes nowhere',
-    old.preset === 2 && old.bpm === 300 && old.saver === 5 && old.klo === 'off' && old.khi === 'off' && old.agate === 50
+    old.preset === 2 && old.bpm === 300 && old.saver === 5 && old.klo === 'off' && old.khi === 'off' && old.agate === 50 && old.accel === 1
 );
 check(
     'every setting has a default',

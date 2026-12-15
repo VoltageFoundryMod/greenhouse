@@ -247,7 +247,8 @@ export const CFG_FIELDS = [
     ['arp', 0, 0, 1], ['amode', 'up', ARP_MODES], ['adiv', '1/16', STEP_DIVS], ['aoct', 1, 1, 4],
     ['agate', 50, 5, 100], ['alatch', 0, 0, 1], ['ach', 1, 1, 16], ['aport', 'all', PORTS],
     ['split', -1, -1, 127], ['klo', 'arp', KDESTS], ['khi', 'arp', KDESTS], ['kroot', 60, 0, 127],
-    ['saver', 5, SAVERS], ['stopped', 'run', ['run', 'hold']], ['listen', 'any', ['any', 'usb', 'trs']]
+    ['saver', 5, SAVERS], ['stopped', 'run', ['run', 'hold']], ['listen', 'any', ['any', 'usb', 'trs']],
+    ['accel', 1, 0, 1]
 ]; // prettier-ignore
 
 /** trellis.cfg's text as settings; what's missing or out of range takes trellis's default */

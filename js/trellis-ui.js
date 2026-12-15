@@ -52,7 +52,7 @@ const CFG_GROUPS = [
     ['MIDI thru', [['tut', 'USB › TRS', onOff], ['ttu', 'TRS › USB', onOff], ['ttt', 'TRS › TRS', onOff], ['tclk', 'clock too', onOff]]],
     ['arpeggiator', [['arp', 'arp', onOff], ['amode', 'mode'], ['adiv', 'rate'], ['aoct', 'octaves'], ['agate', 'gate', (v) => `${v}%`], ['alatch', 'latch', onOff], ['ach', 'channel'], ['aport', 'port']]],
     ['the keys (notes coming in)', [['split', 'split', (v) => (v < 0 ? 'off' : noteName(v))], ['klo', 'low (all, no split)'], ['khi', 'high'], ['kroot', 'follow root', noteName]]],
-    ['screensaver, stop, listen', [['saver', 'screensaver', (v) => (v === 0 ? 'off' : `${v} min`)], ['stopped', 'stopped, LFOs', (v) => (v === 'hold' ? 'wait' : 'go on')], ['listen', 'notes, CCs from']]]
+    ['screensaver, stop, listen, accel', [['saver', 'screensaver', (v) => (v === 0 ? 'off' : `${v} min`)], ['stopped', 'stopped, LFOs', (v) => (v === 'hold' ? 'wait' : 'go on')], ['listen', 'notes, CCs from'], ['accel', 'encoder acceleration', onOff]]]
 ]; // prettier-ignore
 
 // what trellis_reload(n) said after a save, for the console

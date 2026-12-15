@@ -254,8 +254,8 @@ saved give way to it (the console says so). Another number joins
 trellis's presets: load it on achene as usual (K15, choose it with E1,
 K2).
 
-The clock, the sync jacks, MIDI thru, the arpeggiator, the keys and the
-screensaver aren't in a preset: trellis keeps them in `trellis.cfg`, its
+The clock, the sync jacks, MIDI thru, the arpeggiator, the keys, the
+screensaver and encoder acceleration aren't in a preset: trellis keeps them in `trellis.cfg`, its
 setup pages. It's listed with the data files (show them at the bottom of
 the file list), and its **···** menu has **edit settings**, the same
 pages as a form; **save** (or Ctrl+S) writes it, and a running trellis
