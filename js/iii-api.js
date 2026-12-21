@@ -1005,8 +1005,8 @@ export const III_API = [
         kind: 'function',
         device: 'achene',
         name: 'cv_config',
-        sig: 'cv_config(units, dac)',
-        doc: 'Says what is on the CV expander header and saves it to flash: units, the expanders chained there (0, 1 or 2; 8 CVs and 8 gates each), and dac, their DAC family: "ad5676" (AD5672R/AD5676R, the default) or "dac80508" (DAC60508/DAC80508). Returns units, dac; cv_config() only returns them. device_features().cv follows it.'
+        sig: 'cv_config(units)',
+        doc: 'Says how many CV expanders are chained on the header (0, 1 or 2; 8 CVs and 8 gates each) and saves it to flash. Returns units; cv_config() only returns it. device_features().cv follows it.'
     },
     {
         group: 'achene',

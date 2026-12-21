@@ -321,7 +321,7 @@ Sections: [iii core](#iii-core) · [grid](#grid) · [arc](#arc) · [parterre](#p
 | `cv_slew(n, ms)` | Sets the time a change of CV n takes, 0 (at once, the default) to 60000 ms, in a straight line. Returns it; cv_slew(n) only returns it. |
 | `gate(n, on)` | Sets gate output n high (true, or a number other than 0) or low (false, nil or 0). Returns it as true or false; gate(n) only returns it. A trigger is a gate set high and set low again from a metro or clock coroutine a few ms later. |
 | `cv_cal(n, offset, scale)` | Saves CV n's calibration to flash: the output is made from volts × scale + offset (offset under 1 V, scale 0.8-1.25, 1 if left out). cv_cal(n, false) clears it; cv_cal(n) returns offset, scale. The cv_cal tool (ach_tool('cv_cal.lua')) measures them. |
-| `cv_config(units, dac)` | Says what is on the CV expander header and saves it to flash: units, the expanders chained there (0, 1 or 2; 8 CVs and 8 gates each), and dac, their DAC family: "ad5676" (AD5672R/AD5676R, the default) or "dac80508" (DAC60508/DAC80508). Returns units, dac; cv_config() only returns them. device_features().cv follows it. |
+| `cv_config(units)` | Says how many CV expanders are chained on the header (0, 1 or 2; 8 CVs and 8 gates each) and saves it to flash. Returns units; cv_config() only returns it. device_features().cv follows it. |
 
 <!-- api:end -->
 
