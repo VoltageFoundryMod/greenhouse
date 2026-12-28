@@ -152,7 +152,13 @@ check('encoder acceleration off', cfg.accel === 0);
 const old = parseCfg('{preset = 2, bpm = 500, src = "int", ain = 0, saver = 7}');
 check(
     'an older one: defaults, ranges, its arp in off sends notes nowhere',
-    old.preset === 2 && old.bpm === 300 && old.saver === 5 && old.klo === 'off' && old.khi === 'off' && old.agate === 50 && old.accel === 1
+    old.preset === 2 &&
+        old.bpm === 300 &&
+        old.saver === 5 &&
+        old.klo === 'off' &&
+        old.khi === 'off' &&
+        old.agate === 50 &&
+        old.accel === 1
 );
 check(
     'every setting has a default',
