@@ -108,7 +108,7 @@ export const III_API = [
         device: 'arc',
         name: 'arc_res',
         sig: 'arc_res(n, div)',
-        doc: 'Sets the resolution of ring n; 1 is the default, higher values give coarser steps.'
+        doc: 'Sets the resolution of ring n. 1 is the default, and higher values give coarser steps.'
     },
     {
         group: 'arc',
@@ -157,7 +157,7 @@ export const III_API = [
         kind: 'event',
         name: 'event_midi',
         sig: 'event_midi(byte1, byte2, byte3, port)',
-        doc: 'Define this function to handle incoming MIDI, one message per call; midi_to_msg() turns the bytes into a table. On parterre and achene, port is where it came from: "usb", a port of the device ("trs"; on achene "sync", the sync jack\'s clock, F8), or "internal" (clock_internal\'s ticks). SysEx arrives here from USB in 3-byte pieces; event_sysex gets whole messages.'
+        doc: 'Define this function to handle incoming MIDI, one message per call. midi_to_msg() turns the bytes into a table. On parterre and achene, port is where it came from: "usb", a port of the device ("trs"; on achene "sync", the sync jack\'s clock, F8), or "internal" (clock_internal\'s ticks). SysEx arrives here from USB in 3-byte pieces. event_sysex gets whole messages.'
     },
     {
         group: 'midi',
@@ -171,42 +171,42 @@ export const III_API = [
         kind: 'function',
         name: 'midi_out',
         sig: 'midi_out(msg, port)',
-        doc: 'Sends a table: raw bytes, or a message table like the ones midi_to_msg() returns. On parterre and achene, port names where it goes ("usb", "trs" ...); without it, the ports midi_dest() set (every port by default). Stock iii ignores it.'
+        doc: 'Sends a table: raw bytes, or a message table like the ones midi_to_msg() returns. On parterre and achene, port names where it goes ("usb", "trs" ...). Without it, the message goes to the ports midi_dest() set (every port by default). Stock iii ignores it.'
     },
     {
         group: 'midi',
         kind: 'function',
         name: 'midi_note_on',
         sig: 'midi_note_on(note, vel, ch, port)',
-        doc: 'Sends a note on (defaults: note 66, vel 100, ch 1; channels 1-16). On parterre and achene, port names where it goes ("usb", "trs" ...); without it, the ports midi_dest() set (every port by default). Stock iii ignores it.'
+        doc: 'Sends a note on (defaults: note 66, vel 100, ch 1; channels 1-16). On parterre and achene, port names where it goes ("usb", "trs" ...). Without it, the message goes to the ports midi_dest() set (every port by default). Stock iii ignores it.'
     },
     {
         group: 'midi',
         kind: 'function',
         name: 'midi_note_off',
         sig: 'midi_note_off(note, vel, ch, port)',
-        doc: 'Sends a note off (defaults: note 66, vel 100, ch 1). On parterre and achene, port names where it goes ("usb", "trs" ...); without it, the ports midi_dest() set (every port by default). Stock iii ignores it.'
+        doc: 'Sends a note off (defaults: note 66, vel 100, ch 1). On parterre and achene, port names where it goes ("usb", "trs" ...). Without it, the message goes to the ports midi_dest() set (every port by default). Stock iii ignores it.'
     },
     {
         group: 'midi',
         kind: 'function',
         name: 'midi_cc',
         sig: 'midi_cc(cc, val, ch, port)',
-        doc: 'Sends a control change (defaults: cc 1, val 100, ch 1). On parterre and achene, port names where it goes ("usb", "trs" ...); without it, the ports midi_dest() set (every port by default). Stock iii ignores it.'
+        doc: 'Sends a control change (defaults: cc 1, val 100, ch 1). On parterre and achene, port names where it goes ("usb", "trs" ...). Without it, the message goes to the ports midi_dest() set (every port by default). Stock iii ignores it.'
     },
     {
         group: 'midi',
         kind: 'function',
         name: 'midi_tx',
         sig: 'midi_tx(byte1, byte2, byte3, port)',
-        doc: 'Sends one raw MIDI message; only the message\'s own bytes go out (a clock, F8, is one byte). On parterre and achene, port names where it goes ("usb", "trs" ...); without it, the ports midi_dest() set (every port by default). Stock iii ignores it.'
+        doc: 'Sends one raw MIDI message. Only the message\'s own bytes go out (a clock, F8, is one byte). On parterre and achene, port names where it goes ("usb", "trs" ...). Without it, the message goes to the ports midi_dest() set (every port by default). Stock iii ignores it.'
     },
     {
         group: 'midi',
         kind: 'function',
         name: 'midi_tx_many',
         sig: 'midi_tx_many(bytes, port)',
-        doc: 'Sends a table of raw bytes, three at a time through midi_tx(); midi_out() uses it for raw tables. On parterre and achene, port names where it goes ("usb", "trs" ...); without it, the ports midi_dest() set (every port by default). Stock iii ignores it.'
+        doc: 'Sends a table of raw bytes, three at a time through midi_tx(). midi_out() uses it for raw tables. On parterre and achene, port names where it goes ("usb", "trs" ...). Without it, the message goes to the ports midi_dest() set (every port by default). Stock iii ignores it.'
     },
     {
         group: 'midi',
@@ -214,7 +214,7 @@ export const III_API = [
         device: 'extended',
         name: 'midi_dest',
         sig: 'midi_dest(port, ...)',
-        doc: 'Sets the ports a message goes to when a send names none: "usb", "trs" ..., or "all" (every port that sends, as when a script starts). Returns their names; with no arguments it only returns them. An unknown port is an error.'
+        doc: 'Sets the ports a message goes to when a send names none: "usb", "trs" ..., or "all" (every port that sends, as when a script starts). Returns their names. With no arguments it only returns them. An unknown port is an error.'
     },
     {
         group: 'midi',
@@ -240,7 +240,7 @@ export const III_API = [
         device: 'extended',
         name: 'clock_internal',
         sig: 'clock_internal(bpm, port)',
-        doc: 'Runs the internal clock: MIDI clock (F8, 24 a beat) at bpm (20-300), timed in C so a busy script doesn\'t delay it, to port, to no port with "none", or to midi_dest()\'s ports without one. The script gets each tick in event_midi, as F8 from the port "internal". Called again, it changes the tempo in step. clock_internal(false) stops it; clock_internal() returns the tempo, or false. A Start the script sends brings the next tick to now. Stopped when the script ends.'
+        doc: 'Runs the internal clock: MIDI clock (F8, 24 a beat) at bpm (20-300), timed in C so a busy script doesn\'t delay it. It goes to port, to no port with "none", or to midi_dest()\'s ports without one. The script gets each tick in event_midi, as F8 from the port "internal". Called again, it changes the tempo in step. clock_internal(false) stops it. clock_internal() returns the tempo, or false. A Start the script sends brings the next tick to now. Stopped when the script ends.'
     },
     {
         group: 'clock',
@@ -248,7 +248,7 @@ export const III_API = [
         device: 'extended',
         name: 'clock_bpm',
         sig: 'bpm, port = clock_bpm()',
-        doc: 'The tempo of the MIDI clock coming in, measured over the last beat (to a tenth), and the port it comes from; nil when none has come in the last second.'
+        doc: 'The tempo of the MIDI clock coming in, measured over the last beat (to a tenth), and the port it comes from. nil when none has come in the last second.'
     },
     {
         group: 'clock',
@@ -414,7 +414,7 @@ export const III_API = [
         device: 'extended',
         name: 'device_features',
         sig: 'device_features()',
-        doc: "What this device has, as a table: api (an integer raised with each addition to the Lua API), ports (the MIDI port names), sysex (the largest received), then the device's own: parterre adds board and grid = {cols, rows}; achene adds encoders, keys, screen = {w, h}, board, ii and cv."
+        doc: "What this device has, as a table: api (an integer raised with each addition to the Lua API), ports (the MIDI port names) and sysex (the largest received). Then come the device's own. parterre adds board and grid = {cols, rows}. achene adds encoders, keys, screen = {w, h}, board, ii and cv."
     },
     {
         group: 'system',
@@ -441,7 +441,7 @@ export const III_API = [
         kind: 'function',
         name: 'first',
         sig: 'first(file)',
-        doc: 'Makes file run at startup (writes init.lua); first() with no file removes init.lua.'
+        doc: 'Makes file run at startup (writes init.lua). first() with no file removes init.lua.'
     },
 
     // files (the C functions behind ls/cat/rm/require)
@@ -539,7 +539,7 @@ export const III_API = [
         device: 'parterre',
         name: 'pt_led',
         sig: 'pt_led(r, g, b)',
-        doc: 'Sets the status LED color (0-255 each); pt_led() returns it to the mode color.'
+        doc: 'Sets the status LED color (0-255 each). pt_led() returns it to the mode color.'
     },
     {
         group: 'greenhouse tools',
@@ -547,7 +547,7 @@ export const III_API = [
         device: 'greenhouse',
         name: 'gh_mem',
         sig: 'gh_mem(quiet)',
-        doc: 'Prints the C heap in KB and returns free, largest, used, peak, total, high_water (bytes); gh_mem(true) only returns them. On achene it also prints Lua\'s own memory and its exact peak since the script started, returns them after the others (lua, lua_peak), and gh_mem("reset") starts that peak again, to measure one action. The high water counts from power-up and survives a VM restart.'
+        doc: 'Prints the C heap in KB and returns free, largest, used, peak, total, high_water (bytes). gh_mem(true) only returns them. On achene it also prints Lua\'s own memory and its exact peak since the script started, and returns them after the others (lua, lua_peak). gh_mem("reset") starts that peak again, to measure one action. The high water counts from power-up and survives a VM restart.'
     },
     {
         group: 'greenhouse tools',
@@ -563,7 +563,7 @@ export const III_API = [
         device: 'parterre',
         name: 'gh_mirror',
         sig: 'gh_mirror(on)',
-        doc: "Streams LED frames as ^^grid(...) lines (greenhouse's grid view); sends one frame at once. Turns itself off when the serial port closes. Grids only: achene has ach_mirror."
+        doc: "Streams LED frames as ^^grid(...) lines (greenhouse's grid view). Sends one frame at once. Turns itself off when the serial port closes. Grids only: achene has ach_mirror."
     },
     {
         group: 'greenhouse tools',
@@ -611,7 +611,7 @@ export const III_API = [
         device: 'achene',
         name: 'event_enc',
         sig: 'event_enc(n, d)',
-        doc: 'Define this to handle encoder n (1-based) turning d detents; positive is clockwise. Steps are summed per main-loop pass, so a fast spin is one call with a bigger d.'
+        doc: 'Define this to handle encoder n (1-based) turning d detents. Positive is clockwise. achene sums the steps per main-loop pass, so a fast spin is one call with a bigger d.'
     },
     {
         group: 'achene',
@@ -635,7 +635,7 @@ export const III_API = [
         device: 'achene',
         name: 'key_led',
         sig: 'key_led(n, r, g, b)',
-        doc: "Sets key n's LED colour (0-255 each); shown at the next key_led_refresh()."
+        doc: "Sets key n's LED colour (0-255 each), shown at the next key_led_refresh()."
     },
     {
         group: 'achene keys',
@@ -643,7 +643,7 @@ export const III_API = [
         device: 'achene',
         name: 'key_led_all',
         sig: 'key_led_all(r, g, b)',
-        doc: 'Sets every key LED to one colour; shown at the next key_led_refresh().'
+        doc: 'Sets every key LED to one colour, shown at the next key_led_refresh().'
     },
     {
         group: 'achene keys',
@@ -675,7 +675,7 @@ export const III_API = [
         device: 'achene',
         name: 'screen_clear',
         sig: 'screen_clear()',
-        doc: 'Clears the screen buffer; shown at the next screen_refresh().'
+        doc: 'Clears the screen buffer, shown at the next screen_refresh().'
     },
     {
         group: 'achene screen',
@@ -699,7 +699,7 @@ export const III_API = [
         device: 'achene',
         name: 'screen_rect',
         sig: 'screen_rect(x, y, w, h, c, fill)',
-        doc: "Draws a rectangle's outline, or fills it with fill true; c as for screen_pixel."
+        doc: "Draws a rectangle's outline, or fills it with fill true. c as for screen_pixel."
     },
     {
         group: 'achene screen',
@@ -707,7 +707,7 @@ export const III_API = [
         device: 'achene',
         name: 'screen_circle',
         sig: 'screen_circle(x, y, r, c, fill)',
-        doc: 'Draws a circle of radius r around x, y: its outline, or filled with fill true; c as for screen_pixel (each pixel drawn once, so -1 inverts cleanly).'
+        doc: 'Draws a circle of radius r around x, y: its outline, or filled with fill true. c as for screen_pixel (each pixel drawn once, so -1 inverts cleanly).'
     },
     {
         group: 'achene screen',
@@ -715,7 +715,7 @@ export const III_API = [
         device: 'achene',
         name: 'screen_bitmap',
         sig: 'screen_bitmap(x, y, w, h, bits, c)',
-        doc: 'Draws a 1-bit image w x h from the string bits: row by row from the top, MSB first, each row padded to whole bytes (the drawBitmap layout of Adafruit GFX). Set bits are drawn with c (as for screen_pixel); clear bits leave the screen as it is. Too few bytes is an error.'
+        doc: 'Draws a 1-bit image w x h from the string bits: row by row from the top, MSB first, each row padded to whole bytes (the drawBitmap layout of Adafruit GFX). Set bits are drawn with c (as for screen_pixel). Clear bits leave the screen as it is. Too few bytes is an error.'
     },
     {
         group: 'achene screen',
@@ -723,7 +723,7 @@ export const III_API = [
         device: 'achene',
         name: 'screen_text',
         sig: 'screen_text(x, y, s, c)',
-        doc: "Draws text in an 8-row line from y down (the norns font's baseline is y + 6); returns the x after it. c as for screen_pixel."
+        doc: "Draws text in an 8-row line from y down (the norns font's baseline is y + 6). Returns the x after it. c as for screen_pixel."
     },
     {
         group: 'achene screen',
@@ -739,7 +739,7 @@ export const III_API = [
         device: 'achene',
         name: 'screen_font',
         sig: 'screen_font(n, scale)',
-        doc: 'Picks the font: 1 norns (default, proportional), 2 a fixed 5x7; scale 1-4 (default 1) draws each font pixel as a scale x scale block, so a line is 8 x scale rows tall and screen_text_width grows by the same factor.'
+        doc: 'Picks the font: 1 norns (default, proportional), 2 a fixed 5x7. scale 1-4 (default 1) draws each font pixel as a scale x scale block. So a line is 8 x scale rows tall and screen_text_width grows by the same factor.'
     },
     {
         group: 'achene screen',
@@ -747,7 +747,7 @@ export const III_API = [
         device: 'achene',
         name: 'screen_refresh',
         sig: 'screen_refresh()',
-        doc: 'Shows what was drawn; only the pages that changed are sent to the OLED.'
+        doc: 'Shows what was drawn. Only the pages that changed go to the OLED.'
     },
     {
         group: 'achene screen',
@@ -811,7 +811,7 @@ export const III_API = [
         device: 'achene',
         name: 'ach_led',
         sig: 'ach_led(r, g, b)',
-        doc: "Takes over the board's status LED (0-255 each, brightness from the brightest channel); ach_led() gives it back."
+        doc: "Takes over the board's status LED (0-255 each, brightness from the brightest channel). ach_led() gives it back."
     },
     {
         group: 'achene',
@@ -891,7 +891,7 @@ export const III_API = [
         device: 'achene',
         name: 'ach_read_head',
         sig: 'ach_read_head(name, n)',
-        doc: "Returns a file's first n bytes (default 256, at most 4096), stopping at a NUL; nil if there's no such file. Reads a big script's first line or its VERSION line without loading it whole."
+        doc: "Returns a file's first n bytes (default 256, at most 4096), stopping at a NUL. nil if there's no such file. Reads a big script's first line or its VERSION line without loading it whole."
     },
     {
         group: 'achene sync and thru',
@@ -907,7 +907,7 @@ export const III_API = [
         device: 'achene',
         name: 'sync_out_config',
         sig: 'sync_out_config(ppqn, ms, follow)',
-        doc: 'Sets the sync out jack: a pulse every 24/ppqn MIDI clocks (ppqn divides 24; default 2), ms long (1-1000; default 15), following "auto" (the clock received while one arrives, else the one sent; default), "received", "sent" or "off". Keeps what is left out; returns ppqn, ms, follow. Start restarts the count; Stop holds the pulses.'
+        doc: 'Sets the sync out jack: a pulse every 24/ppqn MIDI clocks (ppqn divides 24, default 2), ms long (1-1000, default 15). It follows "auto" (the clock received while one arrives, else the one sent, the default), "received", "sent" or "off". Keeps what is left out. Returns ppqn, ms, follow. Start restarts the count, and Stop holds the pulses.'
     },
     {
         group: 'achene sync and thru',
@@ -915,7 +915,7 @@ export const III_API = [
         device: 'achene',
         name: 'sync_in_config',
         sig: 'sync_in_config(ppqn, clock)',
-        doc: "Sets the sync in jack: pulses at ppqn (divides 24; default 2); with clock true (default) each pulse becomes MIDI clock received, its 24/ppqn clocks spread over the last pulse's interval. Returns ppqn, clock."
+        doc: "Sets the sync in jack: pulses at ppqn (divides 24, default 2). With clock true (default) each pulse becomes MIDI clock received, its 24/ppqn clocks spread over the last pulse's interval. Returns ppqn, clock."
     },
     {
         group: 'achene sync and thru',
@@ -931,7 +931,7 @@ export const III_API = [
         device: 'achene',
         name: 'midi_thru',
         sig: 'midi_thru(usb_trs, trs_usb, trs_trs, clock)',
-        doc: "Passes incoming MIDI on in C, before the script sees it: USB to TRS, TRS to USB, TRS to TRS; clock true passes real time and song position too (the sync jack's clock never). A missing argument is off; all off at power-up. midi_thru() returns the four."
+        doc: "Passes incoming MIDI on in C, before the script sees it: USB to TRS, TRS to USB, TRS to TRS. clock true passes real time and song position too (the sync jack's clock never). A missing argument is off, and all are off at power-up. midi_thru() returns the four."
     },
 
     // achene ii
@@ -941,7 +941,7 @@ export const III_API = [
         device: 'achene',
         name: 'ii_tx',
         sig: 'ii_tx(addr, bytes)',
-        doc: 'Queues an ii message for the follower at addr (0-127): bytes is a string of 1-16 bytes, the command first, then its arguments as the follower reads them (string.pack builds them; lib_ii.lua does it for Just Friends, TXo and ER-301). Sent from C without waiting on the bus; returns false when the queue (32) is full. A follower that never answers is reported once on the console.'
+        doc: 'Queues an ii message for the follower at addr (0-127): bytes is a string of 1-16 bytes, the command first, then its arguments as the follower reads them (string.pack builds them, and lib_ii.lua does it for Just Friends, TXo and ER-301). Sent from C without waiting on the bus. Returns false when the queue (32) is full. The console reports once a follower that never answers.'
     },
     {
         group: 'achene ii',
@@ -965,7 +965,7 @@ export const III_API = [
         device: 'achene',
         name: 'ii_speed',
         sig: 'ii_speed(khz)',
-        doc: 'Sets the ii bus speed, 10-400 kHz (100 at start-up, right for Eurorack ribbons; 400 on a short bus). Returns it; ii_speed() only returns it.'
+        doc: 'Sets the ii bus speed, 10-400 kHz (100 at start-up, right for Eurorack ribbons, or 400 on a short bus). Returns it. ii_speed() only returns it.'
     },
     // achene cv
     {
@@ -974,7 +974,7 @@ export const III_API = [
         device: 'achene',
         name: 'cv',
         sig: 'cv(n, volts)',
-        doc: "Sends CV output n (1-8, 9-16 on a second expander) toward volts, -5 to 5 (clamped), at its slew time; calibrated, so 1 V is an octave. Returns where the output is now; cv(n) only returns it. A 1 kHz timer in C does the glide and the writes. An error when n isn't there: run cv_config first."
+        doc: "Sends CV output n (1-8, 9-16 on a second expander) toward volts, -5 to 5 (clamped), at its slew time. It is calibrated, so 1 V is an octave. Returns where the output is now. cv(n) only returns it. A 1 kHz timer in C does the glide and the writes. An error when n isn't there: run cv_config first."
     },
     {
         group: 'achene cv',
@@ -982,7 +982,7 @@ export const III_API = [
         device: 'achene',
         name: 'cv_slew',
         sig: 'cv_slew(n, ms)',
-        doc: 'Sets the time a change of CV n takes, 0 (at once, the default) to 60000 ms, in a straight line. Returns it; cv_slew(n) only returns it.'
+        doc: 'Sets the time a change of CV n takes, 0 (at once, the default) to 60000 ms, in a straight line. Returns it. cv_slew(n) only returns it.'
     },
     {
         group: 'achene cv',
@@ -990,7 +990,7 @@ export const III_API = [
         device: 'achene',
         name: 'gate',
         sig: 'gate(n, on)',
-        doc: 'Sets gate output n high (true, or a number other than 0) or low (false, nil or 0). Returns it as true or false; gate(n) only returns it. A trigger is a gate set high and set low again from a metro or clock coroutine a few ms later.'
+        doc: 'Sets gate output n high (true, or a number other than 0) or low (false, nil or 0). Returns it as true or false. gate(n) only returns it. A trigger is a gate set high and set low again from a metro or clock coroutine a few ms later.'
     },
     {
         group: 'achene cv',
@@ -998,7 +998,7 @@ export const III_API = [
         device: 'achene',
         name: 'cv_cal',
         sig: 'cv_cal(n, offset, scale)',
-        doc: "Saves CV n's calibration to flash: the output is made from volts × scale + offset (offset under 1 V, scale 0.8-1.25, 1 if left out). cv_cal(n, false) clears it; cv_cal(n) returns offset, scale. The cv_cal tool (ach_tool('cv_cal.lua')) measures them."
+        doc: "Saves CV n's calibration to flash: the output is made from volts × scale + offset (offset under 1 V, scale 0.8-1.25, 1 if left out). cv_cal(n, false) clears it. cv_cal(n) returns offset, scale. The cv_cal tool (ach_tool('cv_cal.lua')) measures them."
     },
     {
         group: 'achene cv',
@@ -1006,7 +1006,7 @@ export const III_API = [
         device: 'achene',
         name: 'cv_config',
         sig: 'cv_config(units)',
-        doc: 'Says how many CV expanders are chained on the header (0, 1 or 2; 8 CVs and 8 gates each) and saves it to flash. Returns units; cv_config() only returns it. device_features().cv follows it.'
+        doc: 'Says how many CV expanders are chained on the header (0, 1 or 2, with 8 CVs and 8 gates each) and saves it to flash. Returns units. cv_config() only returns it. device_features().cv follows it.'
     },
     {
         group: 'achene',
@@ -1014,7 +1014,7 @@ export const III_API = [
         device: 'achene',
         name: 'ach_mirror',
         sig: 'ach_mirror(on)',
-        doc: "Streams the key LEDs as ^^achled(<rrggbb per key>) when they change and each changed screen page as ^^achscr(<page 0-7>,<256 hex>) (128 column bytes, bit 0 the top row), for greenhouse's achene view. Sends everything once when turned on, and turns itself off when the serial port closes."
+        doc: "Streams the key LEDs as ^^achled(<rrggbb per key>) when they change. Streams each changed screen page as ^^achscr(<page 0-7>,<256 hex>) (128 column bytes, bit 0 the top row). It is for greenhouse's achene view. Sends everything once when turned on, and turns itself off when the serial port closes."
     }
 ];
 

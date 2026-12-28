@@ -296,7 +296,7 @@ export const BLOCKS = {
         group: 'output',
         inputs: 2,
         outputs: 0,
-        doc: 'input 1: note on when not 0, off when 0; input 2 (optional) sets the note number',
+        doc: 'input 1: note on when not 0, off when 0. Input 2 (optional) sets the note number',
         params: {
             note: { type: 'int', label: 'note', default: 60, min: 0, max: 127 },
             vel: { type: 'int', label: 'vel', default: 100, min: 1, max: 127, wire: true },
@@ -320,7 +320,7 @@ export const BLOCKS = {
         group: 'achene',
         inputs: 1,
         outputs: 0,
-        doc: "a labelled bar on achene's screen, in one of 8 places (two columns of four); the screen blocks place things more freely",
+        doc: "a labelled bar on achene's screen, in one of 8 places (two columns of four). The screen blocks place things more freely",
         params: {
             label: { type: 'text', label: 'label', default: 'value' },
             slot: { type: 'int', label: 'place', default: 1, min: 1, max: 8 },
@@ -342,7 +342,7 @@ export const BLOCKS = {
         group: 'achene',
         inputs: 1,
         outputs: 1,
-        doc: 'picks the page shown: encoders, keys, LEDs and screen blocks with a page setting act and show only on their page (always: on every page). hold: shows page while the input is not 0 (a key held as a shift), the page before when it lets go; step: each step is the next page (positive) or the previous (negative), wrapping at pages (an encoder, a key); number: the input is the page. Sends the page whenever it changes',
+        doc: 'picks the page shown. Encoders, keys, LEDs and screen blocks with a page setting act and show only on their page (always: on every page). hold: shows page while the input is not 0 (a key held as a shift), and the page before when it lets go. step: each step is the next page (positive) or the previous (negative), wrapping at pages (an encoder, a key). number: the input is the page. Sends the page whenever it changes',
         params: {
             mode: { type: 'select', label: 'mode', default: 'hold', options: ['hold', 'step', 'number'] },
             page: { type: 'int', label: 'page', default: 2, min: 1, max: 4 },
@@ -376,7 +376,7 @@ export const BLOCKS = {
         group: 'grid',
         inputs: 1,
         outputs: 1,
-        doc: "a button of one key or more on the grid. momentary: 1 pressed, 0 let go; toggle: each press flips it, 1 or 0 (and it remembers); trigger: 1 on each press. It's lit while held or on; its input lights it (and sets a toggle) without sending, so MIDI coming back can show a state. The grid button places it",
+        doc: "a button of one key or more on the grid. momentary: 1 pressed, 0 let go. toggle: each press flips it, 1 or 0 (and it remembers). trigger: 1 on each press. It's lit while held or on. Its input lights it (and sets a toggle) without sending, so MIDI coming back can show a state. The grid button places it",
         params: {
             mode: { type: 'select', label: 'mode', default: 'momentary', options: ['momentary', 'toggle', 'trigger'] },
             ...gplace(1, 1)
@@ -387,7 +387,7 @@ export const BLOCKS = {
         group: 'grid',
         inputs: 1,
         outputs: 1,
-        doc: 'a fader of grid keys from lo to hi: vertical when taller than wide (lo at the bottom), horizontal otherwise (lo on the left); a wider one moves as one. A press sends its value; its input moves it without sending. Each key is one step, so 8 keys of 0..127 jump by 18. It remembers where it was',
+        doc: 'a fader of grid keys from lo to hi: vertical when taller than wide (lo at the bottom), horizontal otherwise (lo on the left). A wider one moves as one. A press sends its value. Its input moves it without sending. Each key is one step, so 8 keys of 0..127 jump by 18. It remembers where it was',
         params: {
             lo: { type: 'number', label: 'lo', default: 0, wire: true },
             hi: { type: 'number', label: 'hi', default: 127, wire: true },
@@ -407,7 +407,7 @@ export const BLOCKS = {
         group: 'grid',
         inputs: 4,
         outputs: 3,
-        doc: "a step grid: each column a step, each row a note of the scale from note (the bottom row lowest); one key high, a row of on/off steps. A press puts its step on that row, or turns it off. Input 1 is the playing step (a counter), or with 'input 1 is' set to beat, a beat (a metro) that moves to the next step. Steps past the width go on to pages, which follow the playing step unless input 2 picks one (positive next, negative previous, through auto). Input 3 sets the length (1 to 64), input 4 transposes (semitones). Outputs: gate, note (sent before the gate), step number. It remembers its pattern",
+        doc: "a step grid: each column a step, each row a note of the scale from note (the bottom row lowest). One key high, it is a row of on/off steps. A press puts its step on that row, or turns it off. Input 1 is the playing step (a counter), or with 'input 1 is' set to beat, a beat (a metro) that moves to the next step. Steps past the width go on to pages, which follow the playing step unless input 2 picks one (positive next, negative previous, through auto). Input 3 sets the length (1 to 64), input 4 transposes (semitones). Outputs: gate, note (sent before the gate), step number. It remembers its pattern",
         params: {
             steps: { type: 'int', label: 'steps', default: 16, min: 1, max: 64 },
             advance: { type: 'select', label: 'input 1 is', default: 'beat', options: ['step number', 'beat'] },
@@ -447,7 +447,7 @@ export const BLOCKS = {
         group: 'grid',
         inputs: 2,
         outputs: 2,
-        doc: "a press drops a stone: it plays the key's note (the scale from note, a step to the right, a step going up) and a ring spreads from the key, fading. Each key it grows plays again, step scale steps higher and quieter, echoes times. Input 1 drops one on a random key (anything but 0: a metro makes rain), input 2 sets the speed (keys a second). Notes fold into the four octaves from note. It plays MIDI itself, each note len ms long, and sends each note and a gate for wiring",
+        doc: "a press drops a stone. It plays the key's note (the scale from note, a step to the right, a step going up), and a ring spreads from the key, fading. Each key it grows plays again, step scale steps higher and quieter, echoes times. Input 1 drops one on a random key (anything but 0: a metro makes rain), input 2 sets the speed (keys a second). Notes fold into the four octaves from note. It plays MIDI itself, each note len ms long, and sends each note and a gate for wiring",
         params: {
             note: { type: 'int', label: 'note', default: 48, min: 0, max: 127 },
             scale: {
@@ -471,7 +471,7 @@ export const BLOCKS = {
         group: 'source',
         inputs: 2,
         outputs: 1,
-        doc: 'a steady beat: 1 on each beat, 0 halfway. Input 1: 0 stops it, anything else starts it. Input 2 sets the tempo in BPM (then ms is unused), with per beat beats to a quarter note (2 eighths, 4 sixteenths); it steps on the 50 Hz tick, so timing is rounded to 20 ms',
+        doc: 'a steady beat: 1 on each beat, 0 halfway. Input 1: 0 stops it, anything else starts it. Input 2 sets the tempo in BPM (then ms is unused), with per beat beats to a quarter note (2 eighths, 4 sixteenths). It steps on the 50 Hz tick, which rounds timing to 20 ms',
         params: {
             ms: { type: 'int', label: 'ms', default: 500, min: 20, max: 10000, wire: true },
             per: { type: 'select', label: 'per beat', default: '1', options: ['1', '2', '3', '4'] }
@@ -482,7 +482,7 @@ export const BLOCKS = {
         group: 'source',
         inputs: 0,
         outputs: 2,
-        doc: 'MIDI clock in: output 1 beats every div clocks (24 = a quarter(PPQN)); output 2 is 1 on start, 0 on stop',
+        doc: 'MIDI clock in: output 1 beats every div clocks (24 = a quarter(PPQN)). Output 2 is 1 on start, 0 on stop',
         params: {
             div: { type: 'select', label: 'div', default: '24', options: ['96', '48', '24', '12', '6', '3'] }
         }
@@ -511,7 +511,7 @@ export const BLOCKS = {
         group: 'process',
         inputs: 2,
         outputs: 1,
-        doc: 'step input: the next step when not 0, wrapping; reset input: resets to lo when not 0',
+        doc: 'step input: the next step when not 0, wrapping. Reset input: resets to lo when not 0',
         params: {
             lo: { type: 'int', label: 'lo', default: 1, wire: true },
             hi: { type: 'int', label: 'hi', default: 8, wire: true },
@@ -559,7 +559,7 @@ export const BLOCKS = {
         group: 'process',
         inputs: 2,
         outputs: 1,
-        doc: 'passes input value while "open" is not 0; starts open',
+        doc: 'passes input value while "open" is not 0. It starts open',
         params: {}
     },
     constant: {
@@ -575,7 +575,7 @@ export const BLOCKS = {
         group: 'memory',
         inputs: 2,
         outputs: 1,
-        doc: 'sample & hold: input 1 is watched quietly; a trigger on input 2 (not 0, e.g. a metro) sends the value input 1 had then',
+        doc: 'sample & hold: the block watches input 1 quietly. A trigger on input 2 (not 0, e.g. a metro) sends the value input 1 had then',
         params: {}
     },
     route: {
@@ -583,7 +583,7 @@ export const BLOCKS = {
         group: 'process',
         inputs: 2,
         outputs: 2,
-        doc: 'input 1 goes out of output 1 while pick (input 2) is 0, and out of output 2 when pick is anything else; the other output stays quiet (a toggle on pick switches it)',
+        doc: 'input 1 goes out of output 1 while pick (input 2) is 0, and out of output 2 when pick is anything else. The other output stays quiet (a toggle on pick switches it)',
         params: {}
     },
     math: {
@@ -591,7 +591,7 @@ export const BLOCKS = {
         group: 'math',
         inputs: 2,
         outputs: 1,
-        doc: 'applies an operation to two number inputs: input 1 computes and sends (a op b), input 2 sets b without sending; until then b is the field',
+        doc: 'applies an operation to two number inputs. Input 1 computes and sends (a op b), and input 2 sets b without sending. Until then b is the field',
         params: {
             op: {
                 type: 'select',
@@ -607,7 +607,7 @@ export const BLOCKS = {
         group: 'math',
         inputs: 1,
         outputs: 1,
-        doc: 'one number in, one out; sin/cos/tan take radians (an LFO times 6.2832 is a full turn)',
+        doc: 'one number in, one out. sin/cos/tan take radians (an LFO times 6.2832 is a full turn)',
         params: {
             op: {
                 type: 'select',
@@ -630,7 +630,7 @@ export const BLOCKS = {
         group: 'memory',
         inputs: 3,
         outputs: 1,
-        doc: 'input 1 stores and sends; input 2 stores quietly; input 3 (not 0) sends what is stored',
+        doc: 'input 1 stores and sends. Input 2 stores quietly. Input 3 (not 0) sends what is stored',
         params: { start: { type: 'number', label: 'start', default: 0 } }
     },
     var_set: {
@@ -638,7 +638,7 @@ export const BLOCKS = {
         group: 'memory',
         inputs: 1,
         outputs: 0,
-        doc: 'stores a value under a name; every get var with that name sends it on (no wire needed). With keep ticked, the value is kept on the device and comes back when the patch starts again, even after a power cut: written only when it changed, at most once a minute',
+        doc: 'stores a value under a name. Every get var with that name sends it on (no wire needed). With keep ticked, the device keeps the value, and it comes back when the patch starts again, even after a power cut. It is written only when it changed, at most once a minute',
         params: {
             name: { type: 'text', label: 'name', default: 'x' },
             keep: { type: 'check', label: 'keep', default: 'no', help: 'kept on the device, back at the next start' }
@@ -657,7 +657,7 @@ export const BLOCKS = {
         group: 'screen',
         inputs: 1,
         outputs: 0,
-        doc: 'a name over an encoder (top row) with its value as a line; turning shows the number for a moment',
+        doc: 'a name over an encoder (top row) with its value as a line. Turning shows the number for a moment',
         params: {
             label: { type: 'text', label: 'label', default: 'cutoff' },
             as: AS,
@@ -751,7 +751,7 @@ export const BLOCKS = {
         group: 'screen',
         inputs: 5,
         outputs: 3,
-        doc: "a step sequencer of up to 64 steps, each with a note, drawn as bars. *Step input* is the playing step (a counter), or with 'input 1 is' set to beat, a beat (a metro, clock in) that moves to the next step. Each step sends its note and, if it is on, a gate; step output is the step number. Its keys show a page of steps: a press turns a step on or off; an encoder wired to *edit input* then sets that step's note (for 2 seconds after the press, or while the key is held); otherwise it transposes them all. *Flip input* takes a step number and turns that step on or off. *Page input* picks the page the keys show, counting steps through auto, page 1, page 2...: positive is the next page, negative the previous (wire an encoder, a key for next on each push or a key thru 'math x -1' op for previous). *Length input* sets the length, 1 to 64 (from a value block); see guide for more recipes",
+        doc: "a step sequencer of up to 64 steps, each with a note, drawn as bars. *Step input* is the playing step (a counter), or with 'input 1 is' set to beat, a beat (a metro, clock in) that moves to the next step. Each step sends its note and, if it is on, a gate. Step output is the step number. Its keys show a page of steps, and a press turns a step on or off. An encoder wired to *edit input* then sets that step's note (for 2 seconds after the press, or while the key is held). Otherwise it transposes them all. *Flip input* takes a step number and turns that step on or off. *Page input* picks the page the keys show, counting steps through auto, page 1, page 2.... Positive is the next page, negative the previous (wire an encoder, a key for next on each push or a key thru 'math x -1' op for previous). *Length input* sets the length, 1 to 64 (from a value block). See guide for more recipes",
         params: {
             steps: { type: 'int', label: 'steps', default: 8, min: 1, max: 64 },
             advance: { type: 'select', label: 'input is', default: 'step number', options: ['step number', 'beat'] },
@@ -1463,7 +1463,7 @@ export const RECIPES = [
         name: 'note',
         title: 'A key plays a note and lights up',
         chain: 'key → midi note, key → key led',
-        text: 'A key sends 1 when pressed and 0 when let go: midi note plays while it gets 1, key led lights at the value (0 to 1) as its brightness. One output can feed any number of inputs.',
+        text: 'A key sends 1 when pressed and 0 when let go. midi note plays while it gets 1, and key led lights at the value (0 to 1) as its brightness. One output can feed any number of inputs.',
         patch: {
             nodes: [
                 { id: 1, type: 'key', params: { n: 5 }, x: 0, y: 0 },
@@ -1501,7 +1501,7 @@ export const RECIPES = [
         name: 'lfo',
         title: 'An LFO moves a CC',
         chain: 'lfo → scale → midi cc, scale → watch',
-        text: 'An LFO sends 0 to 1, fifty times a second; scale maps it to the range you want (here 20 to 100). MIDI outputs send at most once a tick, so it can not flood a synth. watch shows the values on the canvas while it runs.',
+        text: 'An LFO sends 0 to 1, fifty times a second. scale maps it to the range you want (here 20 to 100). MIDI outputs send at most once a tick, so it can not flood a synth. watch shows the values on the canvas while it runs.',
         patch: {
             nodes: [
                 { id: 1, type: 'lfo', params: { rate: 0.5, shape: 'sine' }, x: 0, y: 0 },
@@ -1520,7 +1520,7 @@ export const RECIPES = [
         name: 'random',
         title: 'Random notes on a beat',
         chain: 'metro → random → quantize → midi note (2), metro → midi note (1)',
-        text: "The metro's 1 picks a random note and then plays it: wires leave an output in the order they were made, so the note reaches midi note's input 2 before the beat reaches input 1. quantize keeps it in a scale.",
+        text: "The metro's 1 picks a random note and then plays it. Wires leave an output in the order they were made, so the note reaches midi note's input 2 before the beat reaches input 1. quantize keeps it in a scale.",
         patch: {
             nodes: [
                 { id: 1, type: 'metro', params: { ms: 250 }, x: 0, y: 0 },
@@ -1576,7 +1576,7 @@ export const RECIPES = [
         name: 'pages',
         title: 'Pages from two keys (or an encoder)',
         chain: 'key K13 → steps page, key K14 → math (× −1) → steps page',
-        text: "The page input counts steps: a positive number is the next page, a negative one the previous, 0 nothing. A key sends 1 on press (next) and 0 on release (ignored); math × −1 makes the other key's press a −1 (previous). An encoder wired straight in works too. Not through a value block: it sends its total, always positive, on every press and release, so each click would turn two pages forward.",
+        text: "The page input counts steps: a positive number is the next page, a negative one the previous, 0 nothing. A key sends 1 on press (next) and 0 on release (ignored). math × −1 makes the other key's press a −1 (previous). An encoder wired straight in works too. Not through a value block: it sends its total, always positive, on every press and release, so each click would turn two pages forward.",
         patch: {
             nodes: [
                 { id: 1, type: 'metro', params: { ms: 150 }, x: 0, y: 0 },
@@ -1606,7 +1606,7 @@ export const RECIPES = [
         name: 'length',
         title: 'A sequence whose length you turn',
         chain: 'metro → steps (input 1 is: beat), encoder → value (1..64) → steps length',
-        text: "With 'input 1 is' set to beat, each beat moves to the next step and wraps at the length, so no counter is needed. The length input takes a number of steps, so it goes through a value block (here 1 to 64, starting at 16); number shows it on the screen.",
+        text: "With 'input 1 is' set to beat, each beat moves to the next step and wraps at the length, so no counter is needed. The length input takes a number of steps, so it goes through a value block (here 1 to 64, starting at 16). number shows it on the screen.",
         patch: {
             nodes: [
                 { id: 1, type: 'metro', params: { ms: 150 }, x: 0, y: 0 },
@@ -1642,7 +1642,7 @@ export const RECIPES = [
         name: 'mix',
         title: 'An LFO around a knob',
         chain: 'lfo → scale → math a, encoder → value → math b, math → midi cc',
-        text: "math's input 1 computes and sends, its input 2 only sets b: put the source that should send (the LFO) on input 1 and the setting (the encoder) on input 2. Here the LFO sways ±20 around where E2 is.",
+        text: "math's input 1 computes and sends, its input 2 only sets b. Put the source that should send (the LFO) on input 1 and the setting (the encoder) on input 2. Here the LFO sways ±20 around where E2 is.",
         patch: {
             nodes: [
                 { id: 1, type: 'lfo', params: { rate: 0.3, shape: 'triangle' }, x: 0, y: 0 },
@@ -1665,7 +1665,7 @@ export const RECIPES = [
         name: 'var',
         title: 'A tempo shared without a wire',
         chain: 'encoder → value → set var "tempo" … get var "tempo" → metro (bpm), number',
-        text: "set var stores a value under a name and every get var with that name sends it on, anywhere in the patch. Here E3 sets a tempo (60 to 200 BPM) that a metro's input 2 follows, four beats to a quarter note; K16's LED blinks with it.",
+        text: "set var stores a value under a name and every get var with that name sends it on, anywhere in the patch. Here E3 sets a tempo (60 to 200 BPM) that a metro's input 2 follows, four beats to a quarter note. K16's LED blinks with it.",
         patch: {
             nodes: [
                 { id: 1, type: 'encoder', params: { n: 3 }, x: 0, y: 0 },
@@ -1724,7 +1724,7 @@ export const RECIPES = [
         name: 'channel',
         title: 'A channel you turn, kept at power-off',
         chain: 'encoder → value (1..16) → set var ch (keep); get var ch → midi cc ch, value set',
-        text: "A midi cc's ch has an input of its own (it shows while you draw a wire). E4 turns a value from 1 to 16 into the set var ch, with keep ticked: the channel is kept on the device (only when it changed, at most once a minute) and comes back when the patch starts, even after a power cut. get var ch sends it to the CC's ch and to the value's set input, so turning E4 goes on from the kept channel.",
+        text: "A midi cc's ch has an input of its own (it shows while you draw a wire). E4 turns a value from 1 to 16 into the set var ch, with keep ticked. The device keeps the channel (written only when it changed, at most once a minute), and it comes back when the patch starts, even after a power cut. get var ch sends it to the CC's ch and to the value's set input, so turning E4 goes on from the kept channel.",
         patch: {
             nodes: [
                 { id: 1, type: 'encoder', params: { n: 1 }, x: 0, y: 0 },
@@ -1757,7 +1757,7 @@ export const RECIPES = [
         name: 'shift',
         title: 'A shift key: hold K4 for settings',
         chain: 'key K4 → page (hold); E1 on page 1 → a CC, E1 on page 2 → its channel',
-        text: "A block's page setting puts it on one page: it acts and shows only while that page is shown, and always means every page. page in hold mode shows page 2 while K4 is held. E1 is two encoder blocks, one on each page, each with its own value, so the CC doesn't jump when you come back: on page 1 it turns the cutoff, on page 2 (K4 held) the channel, with its own label over E1.",
+        text: "A block's page setting puts it on one page. It acts and shows only while that page is shown, and always means every page. page in hold mode shows page 2 while K4 is held. E1 is two encoder blocks, one on each page, each with its own value, so the CC doesn't jump when you come back. On page 1 it turns the cutoff. On page 2 (K4 held) it turns the channel, with its own label over E1.",
         patch: {
             nodes: [
                 { id: 1, type: 'key', params: { n: 4, page: 'always' }, x: 0, y: 0 },
@@ -1805,7 +1805,7 @@ export const RECIPES = [
         name: 'bars',
         title: 'Thin bars for E5–E8',
         chain: 'encoders E5–E8 → values → bars (inputs 1–4) and midi cc',
-        text: 'bars draws up to four thin bars side by side, one per input, in one column of the screen. Here E5 to E8 each turn a value that sends a CC and moves its bar; the bar just moved shows its number under them for a moment. A second bars block in column 4, fed by E9–E12, puts all eight on half the screen.',
+        text: 'bars draws up to four thin bars side by side, one per input, in one column of the screen. Here E5 to E8 each turn a value that sends a CC and moves its bar. The bar just moved shows its number under them for a moment. A second bars block in column 4, fed by E9–E12, puts all eight on half the screen.',
         patch: {
             nodes: [
                 ...[5, 6, 7, 8].flatMap((e, i) => [
@@ -1860,7 +1860,7 @@ export const RECIPES = [
         name: 'gbutton',
         title: 'Grid buttons play notes and toggle a CC',
         chain: 'button (momentary) → midi note; button (toggle) → math (× 127) → midi cc',
-        text: 'A momentary button sends 1 while held and 0 when let go, just what midi note wants for its gate. A toggle flips between 1 and 0 on each press; math × 127 makes that a CC value (127 on, 0 off).',
+        text: 'A momentary button sends 1 while held and 0 when let go, just what midi note wants for its gate. A toggle flips between 1 and 0 on each press. math × 127 makes that a CC value (127 on, 0 off).',
         patch: {
             nodes: [
                 { id: 1, type: 'gbutton', params: { mode: 'momentary', x: 1, y: 1, w: 1, h: 1 }, x: 0, y: 0 },
